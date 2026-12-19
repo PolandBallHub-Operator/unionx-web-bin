@@ -726,7 +726,7 @@
           <div class="card-icon" aria-hidden="true">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
           </div>
-          <h3 data-i18n="f2_title">POSIX互換シェル &amp; 100+コマンド</h3>
+          <h3 data-i18n="f2_title">POSIX風シェル &amp; 100+コマンド</h3>
           <p data-i18n="f2_desc">パイプ、リダイレクト、変数展開、ls / grep / awk / sed / tar / zip など定番Linuxコマンドを標準搭載。</p>
         </article>
 
@@ -734,7 +734,7 @@
           <div class="card-icon" aria-hidden="true">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
           </div>
-          <h3 data-i18n="f3_title">POSIX権限 &amp; ユーザー管理</h3>
+          <h3 data-i18n="f3_title">POSIX風権限 &amp; ユーザー管理</h3>
           <p data-i18n="f3_desc">uid/gid、rwx、sticky bit、SUID/SGID、Web CryptoによるPBKDF2ハッシュ認証（/etc/passwd, shadow）に対応。</p>
         </article>
 
@@ -972,9 +972,9 @@ const res = await sysAPI.execCommand('hello world');</pre>
           feat_sub: '重い仮想マシンなしで、ブラウザの中に本物のストレージ・ファイルシステム・シェル環境を。',
           f1_title: '本格的なストレージ操作',
           f1_desc: 'GPT/MBRパーティションテーブル、ext4/vfat/idbfsフォーマット、mount/umount、fsckまでIndexedDB上で再現。',
-          f2_title: 'POSIX互換シェル & 100+コマンド',
+          f2_title: 'POSIX風シェル & 100+コマンド',
           f2_desc: 'パイプ、リダイレクト、変数展開、ls / grep / awk / sed / tar / zip など定番Linuxコマンドを標準搭載。',
-          f3_title: 'POSIX権限 & ユーザー管理',
+          f3_title: 'POSIX風権限 & ユーザー管理',
           f3_desc: 'uid/gid、rwx、sticky bit、SUID/SGID、Web CryptoによるPBKDF2ハッシュ認証（/etc/passwd, shadow）に対応。',
           f4_title: 'Pure JS・VM不要の高速起動',
           f4_desc: 'エミュレータではないためミリ秒単位で起動。静的なWebサイトにscriptタグ1行で組み込めます。',
@@ -1022,9 +1022,9 @@ const res = await sysAPI.execCommand('hello world');</pre>
           feat_sub: 'Real storage, virtual filesystems, and a POSIX-like shell right in the browser — without heavy VMs.',
           f1_title: 'Real Storage Operations',
           f1_desc: 'GPT/MBR partition tables, ext4/vfat/idbfs formatting, mount/umount, and fsck backed by IndexedDB.',
-          f2_title: 'POSIX Shell & 100+ Commands',
+          f2_title: 'POSIX like Shell & 100+ Commands',
           f2_desc: 'Pipes, redirection, variable expansion, plus ls, grep, awk, sed, tar, zip and more built in.',
-          f3_title: 'POSIX Permissions & Users',
+          f3_title: 'POSIX like Permissions & Users',
           f3_desc: 'Supports uid/gid, rwx, sticky bit, SUID/SGID, and Web Crypto PBKDF2 auth via /etc/passwd & shadow.',
           f4_title: 'Pure JS, Instant Boot',
           f4_desc: 'No emulator overhead — boots in milliseconds. Embed it into any static site with one script tag.',
@@ -1074,7 +1074,7 @@ const res = await sysAPI.execCommand('hello world');</pre>
           f1_desc: '在 IndexedDB 上重現 GPT/MBR 分割表、ext4/vfat/idbfs 格式化、mount/umount 與 fsck。',
           f2_title: 'POSIX 相容 Shell 與 100+ 指令',
           f2_desc: '支援管道、重新導向、變數展開，並內建 ls / grep / awk / sed / tar / zip 等常用指令。',
-          f3_title: 'POSIX 權限與使用者管理',
+          f3_title: 'POSIX 相容權限與使用者管理',
           f3_desc: '支援 uid/gid、rwx、sticky bit、SUID/SGID，以及基於 Web Crypto 的 PBKDF2 認證。',
           f4_title: '純 JS、免 VM 極速啟動',
           f4_desc: '非模擬器，毫秒級啟動。只需一行 script 標籤即可嵌入靜態網站。',
@@ -1119,12 +1119,12 @@ const res = await sysAPI.execCommand('hello world');</pre>
           cdn_title: 'Einfache Einbindung',
           cdn_sub: 'Füge einfach ein Script-Tag vom offiziellen CDN ein und UnionX ist sofort einsatzbereit.',
           feat_title: 'Warum UnionX?',
-          feat_sub: 'Echter Speicher, Dateisystem und POSIX-Shell direkt im Browser – ganz ohne schwere VM.',
+          feat_sub: 'Echter Speicher, Dateisystem und POSIX-like-Shell direkt im Browser – ganz ohne schwere VM.',
           f1_title: 'Echte Speicheroperationen',
           f1_desc: 'GPT/MBR-Partitionstabellen, ext4/vfat/idbfs-Formatierung, mount/umount und fsck auf Basis von IndexedDB.',
-          f2_title: 'POSIX-Shell & 100+ Befehle',
+          f2_title: 'POSIX-like-Shell & 100+ Befehle',
           f2_desc: 'Pipes, Umleitungen, Variablen sowie integrierte Werkzeuge wie ls, grep, awk, sed, tar und zip.',
-          f3_title: 'POSIX-Rechte & Benutzer',
+          f3_title: 'POSIX-like-Rechte & Benutzer',
           f3_desc: 'Unterstützt uid/gid, rwx, Sticky Bit, SUID/SGID und Web-Crypto-PBKDF2-Authentifizierung.',
           f4_title: 'Reines JS, schneller Start',
           f4_desc: 'Kein Emulator-Overhead – startet in Millisekunden. Mit einem Script-Tag in jede Website integrierbar.',
@@ -1172,9 +1172,9 @@ const res = await sysAPI.execCommand('hello world');</pre>
           feat_sub: '무거운 가상 머신 없이 브라우저 안에서 진짜 스토리지, 파일시스템, 셸 환경을 경험하세요.',
           f1_title: '본격적인 스토리지 작업',
           f1_desc: 'GPT/MBR 파티션 테이블, ext4/vfat/idbfs 포맷, mount/umount, fsck까지 IndexedDB 위에서 구현.',
-          f2_title: 'POSIX 호환 셸 & 100+ 명령어',
+          f2_title: 'POSIX-like 호환 셸 & 100+ 명령어',
           f2_desc: '파이프, 리다이렉션, 변수 확장과 함께 ls, grep, awk, sed, tar, zip 등 필수 명령어 기본 탑재.',
-          f3_title: 'POSIX 권한 & 사용자 관리',
+          f3_title: 'POSIX-like 권한 & 사용자 관리',
           f3_desc: 'uid/gid, rwx, sticky bit, SUID/SGID 및 Web Crypto 기반 PBKDF2 인증(/etc/passwd, shadow) 지원.',
           f4_title: '순수 JS・VM 불필요 고속 부팅',
           f4_desc: '에뮬레이터가 아니므로 밀리초 단위로 부팅됩니다. 정적 웹사이트에 script 태그 한 줄로 연동하세요.',
