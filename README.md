@@ -6,7 +6,7 @@ Unionx
   <img src="https://img.shields.io/badge/CDN-Ready-brightgreen?style=for-the-badge" alt="CDN Ready">
   <img src="https://img.shields.io/badge/Platform-Web%20Browser-orange?style=for-the-badge&logo=googlechrome" alt="Web Browser">
   <img src="https://img.shields.io/badge/Package%20Manager-pkg-informational?style=for-the-badge" alt="Package Manager">
-</p>A Unix-style runtime for the Web.
+</p>A Linux-style runtime for the Web.
 
 Unionx is a JavaScript library that brings a Linux-like development environment to web applications.
 
