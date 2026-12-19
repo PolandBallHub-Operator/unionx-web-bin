@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>UnionX</title>
+<style>
+  /* TTY用の本体CSSは unionx.js が起動時に注入する。ここは起動前のちらつき防止だけ */
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #000; color: #c0c0c0; overflow: hidden; }
+  body { font-family: monospace; font-size: 14px; line-height: 1.25; }
+  #unionx-loading { position: fixed; left: 12px; top: 10px; white-space: pre; }
+  #unionx-loading.err { color: #ff5555; }
+</style>
+</head>
+<body>
+<div id="unionx-loading">Loading UnionX core from CDN...</div>
+
+<!--
+  UnionX core (CDN)
+  data-mode="tty"   : UnixOSと同じ全画面CUI(ブートメニュー → ログイン → tty1〜6)
+  data-mode="headless" にすると画面なしのランタイム、"manual" なら Unionx.start() で手動起動。
+  固定したい場合は @main をコミットハッシュやタグに置き換えてください。
+-->
+<script
+  src="https://cdn.jsdelivr.net/gh/PolandBallHub-Operator/unionx-web-bin@main/unionx.js"
+  data-mode="tty"
+  onerror="(function(){var e=document.getElementById('unionx-loading');e.className='err';e.textContent='[FATAL] unionx.js をCDNから読み込めませんでした。\nネットワーク接続またはCDNのURLを確認してください。';})()">
+</script>
+
+<!--
+  UnixOS互換シム(任意)
+  - window.UnixOS を window.Unionx の別名にする
+  - DOMイベント unionx:* を unixos:* としても発火する(一方向)
+  UnixOS向けに書かれたDOM/GUI連携コードをそのまま動かすためのもの。不要なら丸ごと削除してOK。
+-->
+<script>
+(function () {
+  'use strict';
+  if (!window.Unionx) return;            // CDN読み込み失敗時は何もしない
+  window.UnixOS = window.Unionx;         // sysAPI / gui / api / vfs もそのまま参照可能
+  ['boot', 'login', 'logout', 'command', 'package', 'partition:change',
+   'resize', 'vfs:change', 'gui:open', 'gui:close', 'error'].forEach(function (n) {
+    document.addEventListener('unionx:' + n, function (e) {
+      document.dispatchEvent(new CustomEvent('unixos:' + n, { detail: e.detail }));
+    });
+  });
+})();
+</script>
+</body>
+</html>
