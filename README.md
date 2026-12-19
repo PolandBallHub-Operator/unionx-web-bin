@@ -8,9 +8,9 @@ Unionx
   <img src="https://img.shields.io/badge/Package%20Manager-pkg-informational?style=for-the-badge" alt="Package Manager">
 </p>A Unix-style runtime for the Web.
 
-Unionx is a JavaScript library that brings a Unix-like development environment to web applications.
+Unionx is a JavaScript library that brings a Linux-like development environment to web applications.
 
-「It has no connection to Unix or Linux. It's not a VM. There's no package compatibility. It's simply been rebuilt using JavaScript.」
+「It has no connection to  Linux. It's not a VM. There's no package compatibility. It's simply been rebuilt using JavaScript.」
 
 It provides Linux-style command execution, a virtual filesystem, package management, and persistent browser storage capabilities through a single JavaScript runtime.
 
@@ -22,14 +22,14 @@ Overview
 
 Unionx is not a Linux distribution or a Linux binary emulator.
 
-It is an independent JavaScript runtime that recreates useful Unix-style interfaces and workflows inside the browser.
+It is an independent JavaScript runtime that recreates useful Linux-style interfaces and workflows inside the browser.
 
 Instead of implementing filesystem management, command execution, and package handling separately in every web application, developers can use Unionx as a shared runtime library.
 
 Core Features
 
-- Unix-style Command Execution — Execute shell commands directly from JavaScript.
-- Virtual Filesystem (VFS) — Manage files and directories using familiar Unix-style paths.
+- Linux style Command Execution — Execute shell commands directly from JavaScript.
+- Virtual Filesystem (VFS) — Manage files and directories using familiar Linux-style paths.
 - Persistent Storage — Support for browser-backed filesystem storage, including IndexedDB-backed filesystems.
 - Package Manager — Install and manage ".wpk" packages using "pkg".
 - JavaScript API — Access filesystem, commands, packages, and runtime functionality programmatically.
@@ -238,7 +238,7 @@ Unionx
      └── UnexsOS
           ├── Shell Interface
           ├── Terminal Environment
-          ├── Unix-style Commands
+          ├── Linux-style Commands
           └── Interactive CUI Experience
 
 Unionx is the underlying library. UnexsOS is its shell-focused product.
@@ -249,7 +249,7 @@ The two names represent different products and purposes.
 
 Project Goals
 
-Unionx aims to make Unix-style functionality accessible to ordinary web applications.
+Unionx aims to make Linux-style functionality accessible to ordinary web applications.
 
 Its main objectives are:
 
@@ -276,7 +276,7 @@ The demo includes:
 Technical Notes
 
 - Unionx is implemented in JavaScript.
-- It provides its own Unix-style runtime and virtual filesystem.
+- It provides its own Linux-style runtime and virtual filesystem.
 - It is not the Linux kernel.
 - It does not claim compatibility with native Linux ELF binaries.
 - Filesystem persistence depends on the configured storage backend and browser capabilities.
@@ -291,5 +291,5 @@ See the repository's license information.
 ---
 
 <p align="center">
-  <b>Unionx — Unix-style functionality, built for the Web.</b>
+  <b>Unionx — Linux-style functionality, built for the Web.</b>
 </p>
