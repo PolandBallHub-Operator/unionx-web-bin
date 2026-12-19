@@ -10,6 +10,8 @@ Unionx
 
 Unionx is a JavaScript library that brings a Unix-like development environment to web applications.
 
+「It has no connection to Unix or Linux. It's not a VM. There's no package compatibility. It's simply been rebuilt using JavaScript.」
+
 It provides Linux-style command execution, a virtual filesystem, package management, and persistent browser storage capabilities through a single JavaScript runtime.
 
 Designed to be distributed through a CDN, Unionx makes it easier for developers to add filesystem and system-like functionality to their web applications without building these components from scratch.
@@ -216,11 +218,11 @@ The default mode is "headless".
 
 ---
 
-UnixOS
+Unexs OS
 
-UnixOS is a separate product built on top of the Unionx library.
+UnexsOS is a separate product built on top of the Unionx library.
 
-While Unionx is designed as a backend runtime and development library for web applications, UnixOS provides a complete shell-oriented environment built around the Unionx functionality.
+While Unionx is designed as a backend runtime and development library for web applications, UnexsOS provides a complete shell-oriented environment built around the Unionx functionality.
 
 The relationship can be summarized as:
 
@@ -233,13 +235,13 @@ Unionx
 ├── Storage Layer
 └── Public JavaScript API
      │
-     └── UnixOS
+     └── UnexsOS
           ├── Shell Interface
           ├── Terminal Environment
           ├── Unix-style Commands
           └── Interactive CUI Experience
 
-Unionx is the underlying library. UnixOS is its shell-focused product.
+Unionx is the underlying library. UnexsOS is its shell-focused product.
 
 The two names represent different products and purposes.
 
