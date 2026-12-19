@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UnionX — Webサイトで、ストレージを簡単に</title>
+  <style>
+    /* ===== Material 2 Design Tokens (Gray Theme, No CDN, No Tailwind) ===== */
+    :root {
+      --bg-page: #f5f5f5;
+      --bg-surface: #ffffff;
+      --bg-surface-alt: #eeeeee;
+      --bg-appbar: #424242;
+      --bg-terminal: #212121;
+      --bg-code: #2b2b2b;
+      --ink-primary: #212121;
+      --ink-secondary: #616161;
+      --ink-muted: #757575;
+      --ink-on-dark: #f5f5f5;
+      --ink-on-dark-muted: #bdbdbd;
+      --accent: #616161;
+      --accent-dark: #373737;
+      --accent-light: #e0e0e0;
+      --border: #e0e0e0;
+      --border-strong: #bdbdbd;
+      --success: #81c784;
+      --elevation-1: 0 2px 1px -1px rgba(0,0,0,.16), 0 1px 1px 0 rgba(0,0,0,.11), 0 1px 3px 0 rgba(0,0,0,.10);
+      --elevation-2: 0 3px 3px -2px rgba(0,0,0,.18), 0 3px 4px 0 rgba(0,0,0,.12), 0 1px 8px 0 rgba(0,0,0,.10);
+      --elevation-4: 0 5px 5px -3px rgba(0,0,0,.20), 0 8px 10px 1px rgba(0,0,0,.14), 0 3px 14px 2px rgba(0,0,0,.12);
+      --radius: 4px;
+      --radius-lg: 8px;
+      --font-sans: "Roboto", "Noto Sans JP", "Noto Sans TC", "Noto Sans KR", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.65;
+      background: var(--bg-page);
+      color: var(--ink-primary);
+      overflow-x: hidden;
+    }
+
+    a { color: var(--ink-primary); text-decoration: none; }
+    code, pre { font-family: var(--font-mono); }
+
+    /* ===== Utility Layout ===== */
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+    .section { padding: 64px 0; }
+    .section-alt { background: var(--bg-surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .section-header {
+      text-align: center;
+      max-width: 720px;
+      margin: 0 auto 40px;
+    }
+    .section-header h2 {
+      margin: 0 0 10px;
+      font-size: clamp(1.5rem, 2.8vw, 2.1rem);
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      color: var(--ink-primary);
+    }
+    .section-header p {
+      margin: 0;
+      color: var(--ink-secondary);
+      font-size: 1rem;
+    }
+
+    /* ===== Material 2 App Bar ===== */
+    .appbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--bg-appbar);
+      color: var(--ink-on-dark);
+      box-shadow: var(--elevation-2);
+    }
+    .appbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 60px;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 8px 0;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink-on-dark);
+      font-weight: 600;
+      font-size: 1.15rem;
+      letter-spacing: 0.02em;
+    }
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius);
+      background: #616161;
+      border: 1px solid #9e9e9e;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #fff;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      color: #e0e0e0;
+      padding: 8px 12px;
+      border-radius: var(--radius);
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+    .nav-links a:hover {
+      background: rgba(255,255,255,0.12);
+      color: #ffffff;
+    }
+    .appbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .lang-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      background: #525252;
+      border: 1px solid #757575;
+      border-radius: var(--radius);
+      padding-left: 8px;
+      color: #f5f5f5;
+    }
+    .lang-wrap svg {
+      pointer-events: none;
+      flex-shrink: 0;
+    }
+    .lang-select {
+      appearance: none;
+      -webkit-appearance: none;
+      background: transparent;
+      color: #ffffff;
+      border: none;
+      padding: 6px 26px 6px 6px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      cursor: pointer;
+      background-image: linear-gradient(45deg, transparent 50%, #e0e0e0 50%), linear-gradient(135deg, #e0e0e0 50%, transparent 50%);
+      background-position: calc(100% - 14px) 50%, calc(100% - 9px) 50%;
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+    }
+    .lang-select option {
+      background: #424242;
+      color: #ffffff;
+    }
+    .lang-select:focus { outline: none; }
+    .lang-wrap:focus-within { outline: 2px solid #bdbdbd; outline-offset: 1px; }
+    .icon-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      color: #f5f5f5;
+      transition: background 0.18s ease, transform 0.12s ease;
+    }
+    .icon-link:hover {
+      background: rgba(255,255,255,0.14);
+    }
+    .icon-link:active {
+      transform: scale(0.95);
+    }
+
+    /* ===== Material 2 Buttons ===== */
+    .btn {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: var(--radius);
+      border: none;
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: box-shadow 0.2s ease, background 0.2s ease, transform 0.1s ease;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-contained {
+      background: #424242;
+      color: #ffffff;
+      box-shadow: var(--elevation-1);
+    }
+    .btn-contained:hover {
+      background: #303030;
+      box-shadow: var(--elevation-2);
+    }
+    .btn-contained-light {
+      background: #ffffff;
+      color: #212121;
+      box-shadow: var(--elevation-1);
+    }
+    .btn-contained-light:hover {
+      background: #eeeeee;
+      box-shadow: var(--elevation-2);
+    }
+    .btn-outlined {
+      background: transparent;
+      color: var(--ink-primary);
+      border: 1px solid var(--border-strong);
+    }
+    .btn-outlined:hover { background: rgba(0,0,0,0.05); }
+    .btn-outlined-light {
+      background: transparent;
+      color: #f5f5f5;
+      border: 1px solid #9e9e9e;
+    }
+    .btn-outlined-light:hover { background: rgba(255,255,255,0.1); }
+    .btn-sm { padding: 7px 14px; font-size: 0.8rem; }
+
+    /* Material Ripple */
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.35);
+      transform: scale(0);
+      animation: ripple-anim 0.55s linear;
+      pointer-events: none;
+    }
+    .btn-outlined .ripple, .btn-contained-light .ripple {
+      background: rgba(0,0,0,0.16);
+    }
+    @keyframes ripple-anim {
+      to { transform: scale(4); opacity: 0; }
+    }
+
+    /* ===== Hero Section ===== */
+    .hero {
+      background: linear-gradient(160deg, #303030 0%, #424242 55%, #545454 100%);
+      color: var(--ink-on-dark);
+      padding: 64px 0 72px;
+      border-bottom: 1px solid #212121;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      align-items: center;
+      max-width: 760px;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.22);
+      font-size: 0.8rem;
+      color: #eeeeee;
+      margin-bottom: 16px;
+    }
+    .hero h1 {
+      margin: 0 0 12px;
+      font-size: clamp(2.1rem, 4.5vw, 3.2rem);
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+    .hero-motto {
+      font-size: clamp(1.1rem, 2vw, 1.35rem);
+      color: #e0e0e0;
+      margin: 0 0 16px;
+      font-weight: 500;
+    }
+    .hero-desc {
+      margin: 0 0 28px;
+      color: var(--ink-on-dark-muted);
+      max-width: 560px;
+    }
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+    .dev-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 28px;
+      padding: 8px 14px;
+      background: rgba(0,0,0,0.25);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: var(--radius-lg);
+      color: #e0e0e0;
+      font-size: 0.85rem;
+    }
+    .dev-badge img {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid #9e9e9e;
+      object-fit: cover;
+      background: #616161;
+    }
+
+    /* ===== Hero Terminal Card ===== */
+    .terminal-card {
+      background: var(--bg-terminal);
+      border: 1px solid #525252;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--elevation-4);
+      overflow: hidden;
+    }
+    .terminal-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      background: #303030;
+      border-bottom: 1px solid #424242;
+      font-size: 0.8rem;
+      color: #bdbdbd;
+      font-family: var(--font-mono);
+    }
+    .terminal-dots {
+      display: inline-flex;
+      gap: 6px;
+    }
+    .terminal-dots span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #757575;
+    }
+    .terminal-body {
+      padding: 16px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      line-height: 1.55;
+      color: #e0e0e0;
+      white-space: pre-wrap;
+      min-height: 230px;
+    }
+    .t-prompt { color: #bdbdbd; }
+    .t-cmd { color: #ffffff; font-weight: 600; }
+    .t-ok { color: #a5d6a7; }
+    .t-dim { color: #9e9e9e; }
+
+    /* ===== Material 2 Cards & Grids ===== */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--elevation-1);
+      transition: box-shadow 0.2s ease, transform 0.2s ease;
+    }
+    .card:hover {
+      box-shadow: var(--elevation-2);
+      transform: translateY(-2px);
+    }
+    .card-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius);
+      background: var(--bg-surface-alt);
+      border: 1px solid var(--border-strong);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+      color: var(--ink-primary);
+    }
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 1.08rem;
+      font-weight: 500;
+      color: var(--ink-primary);
+    }
+    .card p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--ink-secondary);
+    }
+
+    /* ===== Interactive Sandbox Section ===== */
+    .sandbox {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--elevation-2);
+      overflow: hidden;
+    }
+    .sandbox-controls {
+      display: flex;
+      gap: 10px;
+      padding: 16px;
+      background: var(--bg-surface-alt);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .sandbox-input {
+      flex: 1 1 260px;
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      background: #ffffff;
+      color: var(--ink-primary);
+    }
+    .sandbox-input:focus { outline: 2px solid #757575; outline-offset: 0; }
+    .quick-cmds {
+      display: flex;
+      gap: 8px;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      background: #fafafa;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+    .chip-btn {
+      background: #eeeeee;
+      border: 1px solid #bdbdbd;
+      color: #212121;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .chip-btn:hover { background: #e0e0e0; }
+    .sandbox-out {
+      margin: 0;
+      padding: 16px;
+      background: var(--bg-terminal);
+      color: #e0e0e0;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      min-height: 150px;
+      white-space: pre-wrap;
+      overflow-x: auto;
+    }
+
+    /* ===== Material 2 Tabs (API Docs) ===== */
+    .tabs-bar {
+      display: flex;
+      gap: 4px;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 20px;
+      overflow-x: auto;
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+      padding: 10px 18px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+    .tab-btn:hover { color: var(--ink-primary); }
+    .tab-btn.active {
+      color: var(--ink-primary);
+      border-bottom-color: #424242;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .code-box {
+      position: relative;
+      background: var(--bg-code);
+      color: #f5f5f5;
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      overflow-x: auto;
+      box-shadow: var(--elevation-1);
+      font-size: 0.84rem;
+      line-height: 1.55;
+      margin: 0;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: #424242;
+      color: #f5f5f5;
+      border: 1px solid #757575;
+      border-radius: var(--radius);
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: #616161; }
+
+    /* ===== Table ===== */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--elevation-1);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th, td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      background: var(--bg-surface-alt);
+      font-weight: 500;
+      color: var(--ink-primary);
+    }
+    tr:last-child td { border-bottom: none; }
+
+    /* ===== Footer ===== */
+    .footer {
+      background: #303030;
+      color: #bdbdbd;
+      padding: 40px 0;
+      border-top: 1px solid #212121;
+      font-size: 0.88rem;
+    }
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    .footer-dev {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .footer-dev img {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid #757575;
+      object-fit: cover;
+      background: #616161;
+    }
+    .footer a { color: #f5f5f5; text-decoration: underline; text-underline-offset: 3px; }
+
+    /* ===== Toast ===== */
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      background: #323232;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: var(--radius);
+      box-shadow: var(--elevation-4);
+      font-size: 0.88rem;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 200;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 900px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 600px) {
+      .grid-3, .grid-2 { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .section { padding: 48px 0; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Material 2 App Bar -->
+  <header class="appbar">
+    <div class="container appbar-inner">
+      <a class="brand" href="#top">
+        <span>UnionX</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#features" data-i18n="nav_features">特徴</a>
+        <a href="#demo" data-i18n="nav_demo">デモ</a>
+        <a href="#commands" data-i18n="nav_commands">コマンド</a>
+        <a href="#api" data-i18n="nav_api">API</a>
+      </nav>
+
+      <div class="appbar-actions">
+        <label class="lang-wrap" aria-label="Language selector">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="2" y1="12" x2="22" y2="12"/>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+          </svg>
+          <select id="langSelect" class="lang-select" aria-label="Language">
+            <option value="ja">日本語</option>
+            <option value="en">English</option>
+            <option value="tw">繁體中文</option>
+            <option value="de">Deutsch</option>
+            <option value="kr">한국어</option>
+          </select>
+        </label>
+        <a class="icon-link" href="https://github.com/PolandBallHub-Operator/unionx-web-bin" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.25 5.67.41.35.78 1.05.78 2.12 0 1.53-.01 2.77-.01 3.15 0 .31.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section id="top" class="hero">
+    <div class="container hero-grid">
+      <div>
+        <h1>UnionX</h1>
+        <p class="hero-motto" data-i18n="hero_motto">「Webサイトで、ストレージを簡単に」</p>
+        <p class="hero-desc" data-i18n="hero_desc">
+          JavaScriptでイチから構築したLinux風の操作感。VMとかと違うけど、本格的なストレージ操作。使い道はあなた次第。
+        </p>
+        <div class="hero-cta">
+          <a class="btn btn-contained-light" href="#demo" data-i18n="cta_try">デモを試す</a>
+          <a class="icon-link" href="https://github.com/PolandBallHub-Operator/unionx-web-bin" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.25 5.67.41.35.78 1.05.78 2.12 0 1.53-.01 2.77-.01 3.15 0 .31.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/>
+            </svg>
+          </a>
+        </div>
+        <div class="dev-badge">
+          <img src="https://avatars.githubusercontent.com/u/274172333?v=4" alt="PolandBallHub-Operator" onerror="this.src='https://placehold.co/56x56/616161/ffffff?text=UX'">
+          <span>
+            <strong style="color:#fff;">PolandBallHub-Operator</strong>
+            <span data-i18n="hero_dev_label"> — 開発者 / Maintainer</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Easy Setup / Official CDN Section -->
+  <section id="cdn" class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <h2 data-i18n="cdn_title">導入は簡単だ</h2>
+        <p data-i18n="cdn_sub">公式CDNのscriptタグを1行貼るだけで、あなたのWebサイトですぐにUnionXが使えます。</p>
+      </div>
+      <div style="position:relative; max-width:860px; margin:0 auto;">
+        <button class="copy-btn" type="button" data-copy="code-cdn" data-i18n="btn_copy">コピー</button>
+        <pre id="code-cdn" class="code-box">&lt;script src="https://cdn.jsdelivr.net/gh/PolandBallHub-Operator/unionx-web-bin@main/unionx.js"&gt;&lt;/script&gt;</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section id="features" class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2 data-i18n="feat_title">なぜ UnionX なのか？</h2>
+        <p data-i18n="feat_sub">重い仮想マシンなしで、ブラウザの中に本物のストレージ・ファイルシステム・シェル環境を。</p>
+      </div>
+
+      <div class="grid-3">
+        <article class="card">
+          <div class="card-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+          </div>
+          <h3 data-i18n="f1_title">本格的なストレージ操作</h3>
+          <p data-i18n="f1_desc">GPT/MBRパーティションテーブル、ext4/vfat/idbfsフォーマット、mount/umount、fsckまでIndexedDB上で再現。</p>
+        </article>
+
+        <article class="card">
+          <div class="card-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+          </div>
+          <h3 data-i18n="f2_title">POSIX互換シェル &amp; 100+コマンド</h3>
+          <p data-i18n="f2_desc">パイプ、リダイレクト、変数展開、ls / grep / awk / sed / tar / zip など定番Linuxコマンドを標準搭載。</p>
+        </article>
+
+        <article class="card">
+          <div class="card-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <h3 data-i18n="f3_title">POSIX権限 &amp; ユーザー管理</h3>
+          <p data-i18n="f3_desc">uid/gid、rwx、sticky bit、SUID/SGID、Web CryptoによるPBKDF2ハッシュ認証（/etc/passwd, shadow）に対応。</p>
+        </article>
+
+        <article class="card">
+          <div class="card-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          </div>
+          <h3 data-i18n="f4_title">Pure JS・VM不要の高速起動</h3>
+          <p data-i18n="f4_desc">エミュレータではないためミリ秒単位で起動。静的なWebサイトにscriptタグ1行で組み込めます。</p>
+        </article>
+
+        <article class="card">
+          <div class="card-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+          </div>
+          <h3 data-i18n="f5_title">.wpk パッケージ管理</h3>
+          <p data-i18n="f5_desc">独自のパッケージ形式(.wpk)でコマンドやアプリを簡単に追加・管理。SHA-256検証や#!/bin/js自作コマンドにも対応。</p>
+        </article>
+
+        <article class="card">
+          <div class="card-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          </div>
+          <h3 data-i18n="f6_title">API &amp; postMessage 連携</h3>
+          <p data-i18n="f6_desc">PromiseベースのsysAPI、GUI API（ウィンドウ/ダイアログ/トースト）、iframe向けpostMessageブリッジを完備。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Demo Sandbox -->
+  <section id="demo" class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <h2 data-i18n="demo_title">インタラクティブ・デモ</h2>
+        <p data-i18n="demo_sub">公式CDNの unionx-web-bin をそのまま読み込み、本物の UnionX をこの場で実行できます。</p>
+      </div>
+
+      <div class="sandbox">
+        <div class="sandbox-controls">
+          <input id="cmdInput" class="sandbox-input" type="text" value="uname -a" aria-label="Command input">
+          <button id="runBtn" class="btn btn-contained" type="button" data-i18n="btn_run">実行</button>
+          <button id="clearBtn" class="btn btn-outlined" type="button" data-i18n="btn_clear">クリア</button>
+        </div>
+        <div class="quick-cmds">
+          <span data-i18n="demo_presets">サンプル:</span>
+          <button type="button" class="chip-btn" data-cmd="uname -a">uname -a</button>
+          <button type="button" class="chip-btn" data-cmd="ls -la /etc">ls -la /etc</button>
+          <button type="button" class="chip-btn" data-cmd="lsblk -f">lsblk -f</button>
+          <button type="button" class="chip-btn" data-cmd="df -hT">df -hT</button>
+          <button type="button" class="chip-btn" data-cmd="pkg list">pkg list</button>
+          <button type="button" class="chip-btn" data-cmd="help">help</button>
+        </div>
+        <pre id="cmdOut" class="sandbox-out">Loading unionx-web-bin from official CDN...</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- Command Categories Table -->
+  <section id="commands" class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2 data-i18n="cmd_title">収録コマンドカテゴリ</h2>
+        <p data-i18n="cmd_sub">標準的なLinuxディストリビューションの主要ユーティリティを網羅。</p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="th_cat">カテゴリ</th>
+              <th data-i18n="th_cmds">主なコマンド</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-i18n="cat_file">ファイル操作</td>
+              <td><code>ls, pwd, cat, cp, mv, rm, mkdir, rmdir, ln, stat, chmod, chown, find, sha256sum</code></td>
+            </tr>
+            <tr>
+              <td data-i18n="cat_text">テキスト処理</td>
+              <td><code>echo, printf, head, tail, wc, sort, uniq, tr, cut, tee, xargs, grep, sed, awk, diff, nano</code></td>
+            </tr>
+            <tr>
+              <td data-i18n="cat_arch">圧縮・アーカイブ</td>
+              <td><code>tar, gzip, gunzip, zcat, zip, unzip, zipinfo</code></td>
+            </tr>
+            <tr>
+              <td data-i18n="cat_disk">ディスク・パーティション (root)</td>
+              <td><code>fdisk, parted, mkfs, mkfs.ext4, mkfs.vfat, mkfs.idbfs, fsck, lsblk, blkid, mount, umount, sync</code></td>
+            </tr>
+            <tr>
+              <td data-i18n="cat_sys">システム・プロセス</td>
+              <td><code>uname, uptime, ps, top, kill, dmesg, journalctl, systemctl, crontab, df, du, neofetch</code></td>
+            </tr>
+            <tr>
+              <td data-i18n="cat_net">ネットワーク・転送</td>
+              <td><code>ping, curl, wget, nslookup, dig, host, upload, download, ip, ss</code></td>
+            </tr>
+            <tr>
+              <td data-i18n="cat_pkg">パッケージ管理</td>
+              <td><code>pkg install, pkg remove, pkg list, pkg info</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- API & Quickstart Section -->
+  <section id="api" class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <h2 data-i18n="api_title">API クイックスタート</h2>
+        <p data-i18n="api_sub">UnionX をあなたのWebサイトに組み込むのは数行だけ。</p>
+      </div>
+
+      <div class="tabs-bar" role="tablist">
+        <button class="tab-btn active" type="button" data-tab="tab-web">unionx.js</button>
+        <button class="tab-btn" type="button" data-tab="tab-sysapi">sysAPI</button>
+        <button class="tab-btn" type="button" data-tab="tab-js">#!/bin/js</button>
+        <button class="tab-btn" type="button" data-tab="tab-pm">postMessage</button>
+      </div>
+
+      <div id="tab-web" class="tab-panel active">
+        <div style="position:relative;">
+          <button class="copy-btn" type="button" data-copy="code-web" data-i18n="btn_copy">コピー</button>
+          <pre id="code-web" class="code-box">&lt;script src="https://cdn.jsdelivr.net/gh/PolandBallHub-Operator/unionx-web-bin@main/unionx.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  await Unionx.ready;
+  const r = await Unionx.exec('uname -a; ls /etc | head -5');
+  console.log(r.stdout, r.code);
+
+  // Upload files from &lt;input type="file"&gt;
+  await Unionx.upload(fileInput.files, '/home/user/up');
+
+  // Install a .wpk package
+  await Unionx.pkg.install('https://example.com/tool.wpk');
+&lt;/script&gt;</pre>
+        </div>
+      </div>
+
+      <div id="tab-sysapi" class="tab-panel">
+        <div style="position:relative;">
+          <button class="copy-btn" type="button" data-copy="code-sysapi" data-i18n="btn_copy">コピー</button>
+          <pre id="code-sysapi" class="code-box">// File system operations (IndexedDB persistent VFS)
+await sysAPI.mkdir('/tmp/app', { recursive: true });
+await sysAPI.writeFile('/tmp/app/note.txt', 'Hello UnionX', { mode: 0o644 });
+const text = await sysAPI.readFile('/tmp/app/note.txt', 'utf8');
+
+// Package-scoped KV storage
+const appStore = sysAPI.storage.forPackage('myapp');
+await appStore.set('config', { theme: 'gray' });
+console.log(await appStore.get('config'));</pre>
+        </div>
+      </div>
+
+      <div id="tab-js" class="tab-panel">
+        <div style="position:relative;">
+          <button class="copy-btn" type="button" data-copy="code-js" data-i18n="btn_copy">コピー</button>
+          <pre id="code-js" class="code-box">await sysAPI.registerCommand('/usr/local/bin/hello', `#!/bin/js
+const name = ctx.argv[1] || 'UnionX';
+ctx.stdout.write('Hello, ' + name + '!\\n');
+const st = ctx.fs.stat('/etc/hostname');
+ctx.stdout.write('hostname size=' + st.size + '\\n');
+return 0;
+`);
+const res = await sysAPI.execCommand('hello world');</pre>
+        </div>
+      </div>
+
+      <div id="tab-pm" class="tab-panel">
+        <div style="position:relative;">
+          <button class="copy-btn" type="button" data-copy="code-pm" data-i18n="btn_copy">コピー</button>
+          <pre id="code-pm" class="code-box">function callUnionX(targetWin, origin, method, ...args) {
+  return new Promise((resolve, reject) => {
+    const id = crypto.randomUUID();
+    const onMsg = ev => {
+      const d = ev.data;
+      if (!d || d.type !== 'unionx:result' || d.id !== id) return;
+      window.removeEventListener('message', onMsg);
+      d.ok ? resolve(d.value) : reject(new Error(d.error.message));
+    };
+    window.addEventListener('message', onMsg);
+    targetWin.postMessage({ type: 'unionx:call', id, method, args }, origin);
+  });
+}</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-dev">
+        <img src="https://avatars.githubusercontent.com/u/274172333?v=4" alt="Developer Icon" onerror="this.src='https://placehold.co/72x72/616161/ffffff?text=UX'">
+        <div>
+          <strong style="color:#fff;">UnionX</strong> — <span data-i18n="footer_tagline">Webサイトで、ストレージを簡単に</span><br>
+          <span>© 2026 PolandBallHub-Operator</span>
+        </div>
+      </div>
+      <div>
+        <a href="https://github.com/PolandBallHub-Operator/unionx-web-bin" target="_blank" rel="noopener noreferrer">
+          github.com/PolandBallHub-Operator/unionx-web-bin
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/gh/PolandBallHub-Operator/unionx-web-bin@main/unionx.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      // ===== i18n Dictionary (ja, en, tw, de, kr) =====
+      const I18N = {
+        ja: {
+          title: 'UnionX — Webサイトで、ストレージを簡単に',
+          nav_features: '特徴',
+          nav_demo: 'デモ',
+          nav_commands: 'コマンド',
+          nav_api: 'API',
+          hero_chip: 'Pure JavaScript • No VM • IndexedDB VFS',
+          hero_motto: '「Webサイトで、ストレージを簡単に」',
+          hero_desc: 'JavaScriptでイチから構築したLinux風の操作感。VMとかと違うけど、本格的なストレージ操作。使い道はあなた次第。',
+          cta_try: 'デモを試す',
+          cta_github: 'GitHubで見る',
+          hero_dev_label: ' — 開発者 / Maintainer',
+          cdn_title: '導入は簡単だ',
+          cdn_sub: '公式CDNのscriptタグを1行貼るだけで、あなたのWebサイトですぐにUnionXが使えます。',
+          feat_title: 'なぜ UnionX なのか？',
+          feat_sub: '重い仮想マシンなしで、ブラウザの中に本物のストレージ・ファイルシステム・シェル環境を。',
+          f1_title: '本格的なストレージ操作',
+          f1_desc: 'GPT/MBRパーティションテーブル、ext4/vfat/idbfsフォーマット、mount/umount、fsckまでIndexedDB上で再現。',
+          f2_title: 'POSIX互換シェル & 100+コマンド',
+          f2_desc: 'パイプ、リダイレクト、変数展開、ls / grep / awk / sed / tar / zip など定番Linuxコマンドを標準搭載。',
+          f3_title: 'POSIX権限 & ユーザー管理',
+          f3_desc: 'uid/gid、rwx、sticky bit、SUID/SGID、Web CryptoによるPBKDF2ハッシュ認証（/etc/passwd, shadow）に対応。',
+          f4_title: 'Pure JS・VM不要の高速起動',
+          f4_desc: 'エミュレータではないためミリ秒単位で起動。静的なWebサイトにscriptタグ1行で組み込めます。',
+          f5_title: '.wpk パッケージ管理',
+          f5_desc: '独自のパッケージ形式(.wpk)でコマンドやアプリを簡単に追加・管理。SHA-256検証や#!/bin/js自作コマンドにも対応。',
+          f6_title: 'API & postMessage 連携',
+          f6_desc: 'PromiseベースのsysAPI、GUI API（ウィンドウ/ダイアログ/トースト）、iframe向けpostMessageブリッジを完備。',
+          demo_title: 'インタラクティブ・デモ',
+          demo_sub: '公式CDNの unionx-web-bin をそのまま読み込み、本物の UnionX をこの場で実行できます。',
+          btn_run: '実行',
+          btn_clear: 'クリア',
+          demo_presets: 'サンプル:',
+          cmd_title: '収録コマンドカテゴリ',
+          cmd_sub: '標準的なLinuxディストリビューションの主要ユーティリティを網羅。',
+          th_cat: 'カテゴリ',
+          th_cmds: '主なコマンド',
+          cat_file: 'ファイル操作',
+          cat_text: 'テキスト処理',
+          cat_arch: '圧縮・アーカイブ',
+          cat_disk: 'ディスク・パーティション (root)',
+          cat_sys: 'システム・プロセス',
+          cat_net: 'ネットワーク・転送',
+          cat_pkg: 'パッケージ管理',
+          api_title: 'API クイックスタート',
+          api_sub: 'UnionX をあなたのWebサイトに組み込むのは数行だけ。',
+          btn_copy: 'コピー',
+          copied: 'コピーしました',
+          footer_tagline: 'Webサイトで、ストレージを簡単に'
+        },
+        en: {
+          title: 'UnionX — Simple Storage on the Web',
+          nav_features: 'Features',
+          nav_demo: 'Demo',
+          nav_commands: 'Commands',
+          nav_api: 'API',
+          hero_chip: 'Pure JavaScript • No VM • IndexedDB VFS',
+          hero_motto: '"Simple storage, right on your website."',
+          hero_desc: 'A Linux-like experience built from scratch in JavaScript. Different from a VM, yet full-featured storage operations. How you use it is up to you.',
+          cta_try: 'Try Demo',
+          cta_github: 'View on GitHub',
+          hero_dev_label: ' — Developer / Maintainer',
+          cdn_title: 'Setup is simple',
+          cdn_sub: 'Just paste one script tag from the official CDN and UnionX is ready on your website.',
+          feat_title: 'Why UnionX?',
+          feat_sub: 'Real storage, virtual filesystems, and a POSIX-like shell right in the browser — without heavy VMs.',
+          f1_title: 'Real Storage Operations',
+          f1_desc: 'GPT/MBR partition tables, ext4/vfat/idbfs formatting, mount/umount, and fsck backed by IndexedDB.',
+          f2_title: 'POSIX Shell & 100+ Commands',
+          f2_desc: 'Pipes, redirection, variable expansion, plus ls, grep, awk, sed, tar, zip and more built in.',
+          f3_title: 'POSIX Permissions & Users',
+          f3_desc: 'Supports uid/gid, rwx, sticky bit, SUID/SGID, and Web Crypto PBKDF2 auth via /etc/passwd & shadow.',
+          f4_title: 'Pure JS, Instant Boot',
+          f4_desc: 'No emulator overhead — boots in milliseconds. Embed it into any static site with one script tag.',
+          f5_title: '.wpk Package Manager',
+          f5_desc: 'Install and manage apps/commands with .wpk archives, SHA-256 verification, and custom #!/bin/js scripts.',
+          f6_title: 'API & postMessage Bridge',
+          f6_desc: 'Promise-based sysAPI, GUI API (windows/dialogs/toasts), and policy-controlled postMessage for iframes.',
+          demo_title: 'Interactive Demo',
+          demo_sub: 'Powered directly by the official unionx-web-bin CDN — run real UnionX commands right here.',
+          btn_run: 'Run',
+          btn_clear: 'Clear',
+          demo_presets: 'Presets:',
+          cmd_title: 'Included Command Categories',
+          cmd_sub: 'Covers essential utilities found in standard Linux distributions.',
+          th_cat: 'Category',
+          th_cmds: 'Key Commands',
+          cat_file: 'File Operations',
+          cat_text: 'Text Processing',
+          cat_arch: 'Compression & Archives',
+          cat_disk: 'Disk & Partitions (root)',
+          cat_sys: 'System & Processes',
+          cat_net: 'Network & Transfer',
+          cat_pkg: 'Package Management',
+          api_title: 'API Quickstart',
+          api_sub: 'Embed UnionX into your website in just a few lines.',
+          btn_copy: 'Copy',
+          copied: 'Copied to clipboard',
+          footer_tagline: 'Simple storage, right on your website.'
+        },
+        tw: {
+          title: 'UnionX — 在網站上輕鬆管理儲存空間',
+          nav_features: '特色',
+          nav_demo: '展示',
+          nav_commands: '指令',
+          nav_api: 'API',
+          hero_chip: 'Pure JavaScript • No VM • IndexedDB VFS',
+          hero_motto: '「在網站上輕鬆管理儲存空間」',
+          hero_desc: '使用 JavaScript 從零打造的類 Linux 操作體驗。不同於虛擬機，卻擁有完整的儲存操作能力。用途由你決定。',
+          cta_try: '立即體驗',
+          cta_github: '前往 GitHub',
+          hero_dev_label: ' — 開發者 / Maintainer',
+          cdn_title: '導入非常簡單',
+          cdn_sub: '只需貼上一行官方 CDN 的 script 標籤，即可在網站上立即使用 UnionX。',
+          feat_title: '為什麼選擇 UnionX？',
+          feat_sub: '無需沉重的虛擬機，即可在瀏覽器中擁有真正的儲存、檔案系統與 Shell 環境。',
+          f1_title: '真正的儲存操作',
+          f1_desc: '在 IndexedDB 上重現 GPT/MBR 分割表、ext4/vfat/idbfs 格式化、mount/umount 與 fsck。',
+          f2_title: 'POSIX 相容 Shell 與 100+ 指令',
+          f2_desc: '支援管道、重新導向、變數展開，並內建 ls / grep / awk / sed / tar / zip 等常用指令。',
+          f3_title: 'POSIX 權限與使用者管理',
+          f3_desc: '支援 uid/gid、rwx、sticky bit、SUID/SGID，以及基於 Web Crypto 的 PBKDF2 認證。',
+          f4_title: '純 JS、免 VM 極速啟動',
+          f4_desc: '非模擬器，毫秒級啟動。只需一行 script 標籤即可嵌入靜態網站。',
+          f5_title: '.wpk 套件管理',
+          f5_desc: '透過 .wpk 格式輕鬆安裝指令與應用，支援 SHA-256 驗證與 #!/bin/js 自訂指令。',
+          f6_title: 'API 與 postMessage 整合',
+          f6_desc: '內建 Promise 版 sysAPI、GUI API（視窗/對話框/提示）與 iframe 專用 postMessage 橋接。',
+          demo_title: '互動展示',
+          demo_sub: '直接載入官方 unionx-web-bin CDN，在此執行真正的 UnionX 指令。',
+          btn_run: '執行',
+          btn_clear: '清除',
+          demo_presets: '範例:',
+          cmd_title: '內建指令分類',
+          cmd_sub: '涵蓋標準 Linux 發行版的主要工具。',
+          th_cat: '分類',
+          th_cmds: '主要指令',
+          cat_file: '檔案操作',
+          cat_text: '文字處理',
+          cat_arch: '壓縮與封存',
+          cat_disk: '磁碟與分割區 (root)',
+          cat_sys: '系統與行程',
+          cat_net: '網路與傳輸',
+          cat_pkg: '套件管理',
+          api_title: 'API 快速開始',
+          api_sub: '只需幾行程式碼即可將 UnionX 整合至你的網站。',
+          btn_copy: '複製',
+          copied: '已複製',
+          footer_tagline: '在網站上輕鬆管理儲存空間'
+        },
+        de: {
+          title: 'UnionX — Einfacher Speicher im Web',
+          nav_features: 'Funktionen',
+          nav_demo: 'Demo',
+          nav_commands: 'Befehle',
+          nav_api: 'API',
+          hero_chip: 'Pure JavaScript • No VM • IndexedDB VFS',
+          hero_motto: '„Speicher einfach gemacht – direkt auf deiner Website.“',
+          hero_desc: 'Ein Linux-ähnliches Erlebnis, von Grund auf in JavaScript entwickelt. Keine VM, aber vollwertige Speicheroperationen. Du entscheidest, wie du es nutzt.',
+          cta_try: 'Demo testen',
+          cta_github: 'Auf GitHub ansehen',
+          hero_dev_label: ' — Entwickler / Maintainer',
+          cdn_title: 'Einfache Einbindung',
+          cdn_sub: 'Füge einfach ein Script-Tag vom offiziellen CDN ein und UnionX ist sofort einsatzbereit.',
+          feat_title: 'Warum UnionX?',
+          feat_sub: 'Echter Speicher, Dateisystem und POSIX-Shell direkt im Browser – ganz ohne schwere VM.',
+          f1_title: 'Echte Speicheroperationen',
+          f1_desc: 'GPT/MBR-Partitionstabellen, ext4/vfat/idbfs-Formatierung, mount/umount und fsck auf Basis von IndexedDB.',
+          f2_title: 'POSIX-Shell & 100+ Befehle',
+          f2_desc: 'Pipes, Umleitungen, Variablen sowie integrierte Werkzeuge wie ls, grep, awk, sed, tar und zip.',
+          f3_title: 'POSIX-Rechte & Benutzer',
+          f3_desc: 'Unterstützt uid/gid, rwx, Sticky Bit, SUID/SGID und Web-Crypto-PBKDF2-Authentifizierung.',
+          f4_title: 'Reines JS, schneller Start',
+          f4_desc: 'Kein Emulator-Overhead – startet in Millisekunden. Mit einem Script-Tag in jede Website integrierbar.',
+          f5_title: '.wpk-Paketverwaltung',
+          f5_desc: 'Apps und Befehle per .wpk verwalten, inkl. SHA-256-Prüfung und eigener #!/bin/js-Skripte.',
+          f6_title: 'API & postMessage-Brücke',
+          f6_desc: 'Promise-basierte sysAPI, GUI API (Fenster/Dialoge/Toasts) und richtliniengesteuertes postMessage.',
+          demo_title: 'Interaktive Demo',
+          demo_sub: 'Lädt unionx-web-bin direkt vom offiziellen CDN – führe hier echte UnionX-Befehle aus.',
+          btn_run: 'Ausführen',
+          btn_clear: 'Leeren',
+          demo_presets: 'Beispiele:',
+          cmd_title: 'Enthaltene Befehlskategorien',
+          cmd_sub: 'Deckt die wichtigsten Werkzeuge klassischer Linux-Distributionen ab.',
+          th_cat: 'Kategorie',
+          th_cmds: 'Wichtige Befehle',
+          cat_file: 'Dateioperationen',
+          cat_text: 'Textverarbeitung',
+          cat_arch: 'Kompression & Archive',
+          cat_disk: 'Datenträger & Partitionen (root)',
+          cat_sys: 'System & Prozesse',
+          cat_net: 'Netzwerk & Transfer',
+          cat_pkg: 'Paketverwaltung',
+          api_title: 'API-Schnellstart',
+          api_sub: 'Integriere UnionX in nur wenigen Zeilen in deine Website.',
+          btn_copy: 'Kopieren',
+          copied: 'Kopiert',
+          footer_tagline: 'Speicher einfach gemacht – direkt auf deiner Website.'
+        },
+        kr: {
+          title: 'UnionX — 웹사이트에서 간편하게 관리하는 스토리지',
+          nav_features: '특징',
+          nav_demo: '데모',
+          nav_commands: '명령어',
+          nav_api: 'API',
+          hero_chip: 'Pure JavaScript • No VM • IndexedDB VFS',
+          hero_motto: '「웹사이트에서, 스토리지를 간편하게」',
+          hero_desc: 'JavaScript로 처음부터 구축한 Linux 스타일의 조작감. VM과는 다르지만 본격적인 스토리지 작업. 활용법은 당신의 선택입니다.',
+          cta_try: '데모 체험',
+          cta_github: 'GitHub에서 보기',
+          hero_dev_label: ' — 개발자 / Maintainer',
+          cdn_title: '도입은 간단합니다',
+          cdn_sub: '공식 CDN의 script 태그 한 줄만 붙여 넣으면 웹사이트에서 바로 UnionX를 사용할 수 있습니다.',
+          feat_title: '왜 UnionX 인가요?',
+          feat_sub: '무거운 가상 머신 없이 브라우저 안에서 진짜 스토리지, 파일시스템, 셸 환경을 경험하세요.',
+          f1_title: '본격적인 스토리지 작업',
+          f1_desc: 'GPT/MBR 파티션 테이블, ext4/vfat/idbfs 포맷, mount/umount, fsck까지 IndexedDB 위에서 구현.',
+          f2_title: 'POSIX 호환 셸 & 100+ 명령어',
+          f2_desc: '파이프, 리다이렉션, 변수 확장과 함께 ls, grep, awk, sed, tar, zip 등 필수 명령어 기본 탑재.',
+          f3_title: 'POSIX 권한 & 사용자 관리',
+          f3_desc: 'uid/gid, rwx, sticky bit, SUID/SGID 및 Web Crypto 기반 PBKDF2 인증(/etc/passwd, shadow) 지원.',
+          f4_title: '순수 JS・VM 불필요 고속 부팅',
+          f4_desc: '에뮬레이터가 아니므로 밀리초 단위로 부팅됩니다. 정적 웹사이트에 script 태그 한 줄로 연동하세요.',
+          f5_title: '.wpk 패키지 관리',
+          f5_desc: '.wpk 아카이브로 명령어와 앱을 간편하게 설치/관리. SHA-256 검증 및 #!/bin/js 사용자 정의 명령어 지원.',
+          f6_title: 'API & postMessage 연동',
+          f6_desc: 'Promise 기반 sysAPI, GUI API(창/대화상자/토스트), iframe용 postMessage 브리지를 제공합니다.',
+          demo_title: '인터랙티브 데모',
+          demo_sub: '공식 unionx-web-bin CDN을 직접 불러와 실제 UnionX 명령어를 여기서 실행할 수 있습니다.',
+          btn_run: '실행',
+          btn_clear: '지우기',
+          demo_presets: '예시:',
+          cmd_title: '수록 명령어 카테고리',
+          cmd_sub: '표준 Linux 배포판의 핵심 유틸리티를 포괄합니다.',
+          th_cat: '카테고리',
+          th_cmds: '주요 명령어',
+          cat_file: '파일 작업',
+          cat_text: '텍스트 처리',
+          cat_arch: '압축 및 아카이브',
+          cat_disk: '디스크 및 파티션 (root)',
+          cat_sys: '시스템 및 프로세스',
+          cat_net: '네트워크 및 전송',
+          cat_pkg: '패키지 관리',
+          api_title: 'API 빠른 시작',
+          api_sub: '단 몇 줄로 웹사이트에 UnionX를 통합할 수 있습니다.',
+          btn_copy: '복사',
+          copied: '복사되었습니다',
+          footer_tagline: '웹사이트에서, 스토리지를 간편하게'
+        }
+      };
+
+      let currentLang = 'ja';
+
+      function applyLang(lang) {
+        const dict = I18N[lang] || I18N.ja;
+        currentLang = lang;
+        document.documentElement.lang = lang === 'tw' ? 'zh-Hant' : (lang === 'kr' ? 'ko' : lang);
+        document.title = dict.title;
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          const key = el.getAttribute('data-i18n');
+          if (dict[key]) el.textContent = dict[key];
+        });
+      }
+
+      document.getElementById('langSelect').addEventListener('change', e => applyLang(e.target.value));
+
+      // ===== Toast Helper =====
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+      }
+
+      // ===== Material Ripple Effect =====
+      document.addEventListener('click', e => {
+        const btn = e.target.closest('.btn');
+        if (!btn) return;
+        const rect = btn.getBoundingClientRect();
+        const circle = document.createElement('span');
+        const diameter = Math.max(rect.width, rect.height);
+        circle.style.width = circle.style.height = diameter + 'px';
+        circle.style.left = (e.clientX - rect.left - diameter / 2) + 'px';
+        circle.style.top = (e.clientY - rect.top - diameter / 2) + 'px';
+        circle.className = 'ripple';
+        btn.appendChild(circle);
+        circle.addEventListener('animationend', () => circle.remove());
+      });
+
+      // ===== Interactive Demo (Official unionx-web-bin CDN) =====
+      const cmdInput = document.getElementById('cmdInput');
+      const cmdOut = document.getElementById('cmdOut');
+
+      async function initUnionX() {
+        try {
+          if (typeof window.Unionx === 'undefined') {
+            cmdOut.textContent = 'Unionx CDN script failed to load. Please check your network connection.';
+            return;
+          }
+          await window.Unionx.ready;
+          cmdOut.textContent = 'UnionX ready (loaded from official CDN). Try running a command above.';
+        } catch (err) {
+          cmdOut.textContent = 'Failed to initialize UnionX: ' + (err && err.message ? err.message : String(err));
+        }
+      }
+
+      async function runDemoCmd(raw) {
+        const cmd = (raw || '').trim();
+        if (!cmd) return;
+        if (cmd === 'clear') {
+          cmdOut.textContent = '';
+          return;
+        }
+        try {
+          if (typeof window.Unionx === 'undefined') {
+            cmdOut.textContent = 'Unionx is not loaded yet.';
+            return;
+          }
+          await window.Unionx.ready;
+          const r = await window.Unionx.exec(cmd);
+          const stdout = (r && r.stdout) ? r.stdout : '';
+          const stderr = (r && r.stderr) ? r.stderr : '';
+          const code = (r && typeof r.code !== 'undefined') ? r.code : 0;
+          cmdOut.textContent = 'root@unionx:~# ' + cmd + '\n' + stdout + (stderr ? '\n' + stderr : '') + '\n[exit ' + code + ']';
+        } catch (err) {
+          cmdOut.textContent = 'root@unionx:~# ' + cmd + '\nError: ' + (err && err.message ? err.message : String(err));
+        }
+      }
+
+      initUnionX();
+
+      document.getElementById('runBtn').addEventListener('click', () => runDemoCmd(cmdInput.value));
+      document.getElementById('clearBtn').addEventListener('click', () => { cmdOut.textContent = ''; });
+      cmdInput.addEventListener('keydown', e => {
+        if (e.key === 'Enter') runDemoCmd(cmdInput.value);
+      });
+      document.querySelectorAll('.chip-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const c = btn.getAttribute('data-cmd');
+          cmdInput.value = c;
+          runDemoCmd(c);
+        });
+      });
+
+      // ===== API Tabs =====
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-tab');
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById(target).classList.add('active');
+        });
+      });
+
+      // ===== Copy Buttons (execCommand fallback for iframe safety) =====
+      document.querySelectorAll('.copy-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const el = document.getElementById(btn.getAttribute('data-copy'));
+          if (!el) return;
+          const ta = document.createElement('textarea');
+          ta.value = el.textContent;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); } catch (_) {}
+          ta.remove();
+          showToast((I18N[currentLang] && I18N[currentLang].copied) || 'Copied');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
