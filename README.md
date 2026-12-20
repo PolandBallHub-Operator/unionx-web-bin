@@ -1,4 +1,5 @@
 Unionx
+https://polandballhub-operator.github.io/unionx-web-bin/unionx-cui
 
 <p align="center">
   <img src="https://img.shields.io/badge/Unionx-v1.0.0-blue?style=for-the-badge" alt="Unionx version">
