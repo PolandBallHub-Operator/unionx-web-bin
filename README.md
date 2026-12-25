@@ -294,3 +294,5 @@ See the repository's license information.
 <p align="center">
   <b>Unionx — Linux-style functionality, built for the Web.</b>
 </p>
+Recommended keyboard (not advertising)
+https://play.google.com/store/apps/details?id=juloo.keyboard2
