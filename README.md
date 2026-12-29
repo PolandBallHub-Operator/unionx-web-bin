@@ -1,6 +1,6 @@
 <div align="center">
 
-<h1><a href="https://polandballhub-operator.github.io/unionx-web-bin/#">&lt;:3)~</a></h1>
+<h1><&lt;:3)~</a></h1>
 
 <h2>UnionX</h2>
 
