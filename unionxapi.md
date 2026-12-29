@@ -1,6 +1,8 @@
-# UnionX API リファレンス
+# UnionX API リファレンス(v8 posix-plus)
 
-`unionx.js`（Unionx web bin v1.0.0）に実装されている公開APIをまとめたドキュメントです。
+> **v8 posix-plus 版**: 本文の既存部分は v1 で確認した内容を引き継いでいます。v8 の追加分と既知の問題は末尾と `COMPARE_v1_v8.md` を参照してください。
+
+`unionx-upp-v8.js`（Unionx web bin v1.0.0）に実装されている公開APIをまとめたドキュメントです。
 UnionX は、ブラウザ上で動く linux 風 OS「linuxOS」のコードを土台にした **`<script>` 1本で読み込めるバックエンド向けランタイム**です。Linux 風コマンド・パッケージ管理（`pkg`）・永続ファイルシステムを、画面なし（headless）でも使えます。
 
 > **表記について**: 製品名は「UnionX」、コード上の識別子は大文字小文字を区別して `Unionx`（グローバル）、`unionx:*`（イベント／postMessage）、`UnionxError`、`unionx_api_storage` と書きます。`window.UnionX` のような綴りは**存在しません**。
@@ -46,7 +48,7 @@ UnionX は、ブラウザ上で動く linux 風 OS「linuxOS」のコードを�
 ### 1.1 読み込み
 
 ```html
-<script src="unionx.js"></script>
+<script src="unionx-upp-v8.js"></script>
 <script>
   Unionx.ready.then(async () => {
     const r = await Unionx.exec('ls -l /etc | head -3');
@@ -67,15 +69,15 @@ UnionX は、ブラウザ上で動く linux 風 OS「linuxOS」のコードを�
 
 モードの決まり方（先に見つかったものが優先）:
 
-1. `<script src="unionx.js" data-mode="headless|tty|manual">`
-2. `window.UnionxConfig = { mode, cmdline }`（**`unionx.js` を読み込む前**に定義すること）
+1. `<script src="unionx-upp-v8.js" data-mode="headless|tty|manual">`
+2. `window.UnionxConfig = { mode, cmdline }`（**`unionx-upp-v8.js` を読み込む前**に定義すること）
 3. 既定値 `headless`
 
 そのほかの属性: `data-autostart="false"`（`manual` と同義）、`data-cmdline="..."`（ブートのコマンドライン文字列。`Unionx.boot.cmdline()` / `args()` で参照）。
 
 ```html
 <script>window.UnionxConfig = { mode: 'manual' };</script>
-<script src="unionx.js"></script>
+<script src="unionx-upp-v8.js"></script>
 <script>
   await Unionx.start();          // 以降 Unionx.exec などが使える
 </script>
@@ -976,8 +978,23 @@ console.log(await sysAPI.getCurrentUser());   // alice として以降の操作�
 6. **永続化**: VFS はメモリ上で動作し、write-behind で IndexedDB に書き戻されます。書き込み系 sysAPI は `flush()` を待ちますが、`OS.vfs` を直接操作した場合は自分で `OS.vfs.flush()` を呼んでください。
 7. **パスワードハッシュは非公開**: `users.list` は `/etc/shadow` の内容を一切返しません。
 8. **戻り値の型変換**: postMessage 越しでは `Uint8Array` が数値配列に変わるため、受け取り側で `new Uint8Array(value)` に戻してください。
-9. **本ドキュメントの範囲**: `unionx.js` のソース（part1〜part6D、part5B）を読み取り、Node 22（IndexedDB 互換層）と jsdom 上で実際に起動して確認しました。個別コマンドのオプション仕様は `UnionX-Commands.md` と `man` ページ（`unionx.js` に同梱）を参照してください。`OS.*` 低水準APIのうち引数の細部を記していないものは、ソースの該当セクションが一次情報です。
+9. **本ドキュメントの範囲**: `unionx-upp-v8.js` のソース（part1〜part6D、part5B）を読み取り、Node 22（IndexedDB 互換層）と jsdom 上で実際に起動して確認しました。個別コマンドのオプション仕様は `UnionX-Commands.md` と `man` ページ（`unionx-upp-v8.js` に同梱）を参照してください。`OS.*` 低水準APIのうち引数の細部を記していないものは、ソースの該当セクションが一次情報です。
 10. **IndexedDB が必須**: IndexedDB がない環境では起動に失敗し、`Unionx.ready` は `UnionxError`（`IndexedDB is not available`）で reject されます。Node で使う場合は `fake-indexeddb` などの互換層を先に読み込んでください。
 11. **`Unionx.shutdown()` / `poweroff` 後**: headless では `boot:halt` が発行され、ファイルシステムの sync とマウント解除が行われるだけで、画面もプロセス終了もありません。実機確認では、`poweroff` / `halt` / `shutdown -h now` の後も `Unionx.exec` は動き続けました（停止後の状態を前提にした使い方は避け、確実に再初期化したい場合はページを再読み込みしてください）。
 
 ---
+
+---
+
+## 16+. v8 posix-plus の追加API
+
+| API | 内容 |
+|---|---|
+| `Unionx.bundled`(= `Unionx.posixPlus`) | 内蔵ユーティリティの `status` / `version` / `error`。`install(true)` で再配置 |
+| `Unionx.ipc` | `listen` / `connect` / `openRead` / `openWrite` / `mkfifo` |
+| `data-bundled="off"` / `UnionxConfig.bundled=false` | 内蔵ユーティリティを配置しない(配置済みファイルは残る) |
+| `vfs` コマンド | `status` `df` `expand` `resize` `shrink` `check` `export` `import` など。変更は原則 root |
+
+CDN: `https://cdn.jsdelivr.net/gh/PolandBallHub-Operator/unionx-web-bin@main/unionx-upp-v8.js`
+
+`Unionx.version` は `2.0.1`、posix-plus は `2.2.0` です。

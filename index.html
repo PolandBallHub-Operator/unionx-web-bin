@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UnionX v8 posix-plus</title>
+<style>
+:root{--bg:#fbfcfd;--fg:#14181f;--mut:#566070;--line:#d9dee6;--card:#fff;--acc:#2448d8;--term:#10141c;--tf:#dbe2ee;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#0f131a;--fg:#e8ecf3;--mut:#9aa5b6;--line:#283040;--card:#151b25;--acc:#8ca6ff;--term:#080b10}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.7 system-ui,"Noto Sans JP",sans-serif}
+.w{max-width:1080px;margin:auto;padding:0 20px}a{color:var(--acc)}code,pre,input,.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+header{border-bottom:1px solid var(--line)}header .w{display:flex;flex-wrap:wrap;gap:18px;align-items:center;min-height:60px}header a{text-decoration:none;color:var(--mut)}header .b{color:var(--fg);font-weight:800;margin-right:auto}
+select,button{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer}
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:40px;padding-top:64px;padding-bottom:56px;align-items:center}.hero>*{min-width:0}
+h1{font-size:clamp(2.2rem,5vw,3.6rem);line-height:1.15;letter-spacing:-.03em;margin:0 0 16px}h2{font-size:1.7rem;margin:0 0 6px}h3{margin:0 0 4px;font-size:1.05rem}p{color:var(--mut);margin:0 0 16px}
+.btn{display:inline-block;background:var(--acc);color:var(--bg);padding:10px 20px;border-radius:6px;text-decoration:none;font-weight:700;margin-right:12px}
+pre{background:var(--term);color:var(--tf);padding:16px;border-radius:8px;overflow:auto;font-size:13px;margin:0}
+.term{background:var(--term);border-radius:10px;padding:12px}.term pre{height:260px;padding:8px}.term div{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}.term input{flex:1;min-width:0;background:none;border:1px solid #39445a;border-radius:6px;color:var(--tf);padding:6px 10px}.term button{background:#1d2533;color:#dbe2ee;border-color:#39445a;font-size:13px}
+section{padding:48px 0;border-top:1px solid var(--line)}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:28px 40px;margin-top:24px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;margin-top:16px}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+footer{padding:32px 0;border-top:1px solid var(--line);color:var(--mut)}
+</style></head><body>
+<header><div class="w"><a class="b" href="#">UnionX <span class="mono">(&lt;:3)~</span></a>
+<a href="#features" data-i18n="nav_features"></a><a href="#compat">POSIX</a><a href="#commands" data-i18n="nav_commands"></a><a href="#api">API</a><a href="https://github.com/PolandBallHub-Operator/unionx-web-bin">GitHub</a>
+<select id="lang" aria-label="Language"><option value="ja">日本語</option><option value="en">English</option><option value="tw">繁體中文</option><option value="de">Deutsch</option><option value="kr">한국어</option></select></div></header>
+<main>
+<div class="w hero"><div><h1 data-i18n="footer_tagline"></h1><p data-i18n="hero_desc"></p><p class="mono">v8 · Unionx 2.0.1 + posix-plus 2.2.0</p><a class="btn" href="#api" data-i18n="api_title"></a><a href="https://github.com/PolandBallHub-Operator/unionx-web-bin" data-i18n="cta_github"></a></div>
+<div class="term"><div><input id="cmd" value="uname -a" aria-label="command"><button id="run" data-i18n="btn_run"></button></div><div id="chips"></div><pre id="out" aria-live="polite">Loading…</pre></div></div>
+<section id="features"><div class="w"><h2 data-i18n="feat_title"></h2><p data-i18n="feat_sub"></p><div class="f"><div><h3 data-i18n="f1_title"></h3><p data-i18n="f1_desc"></p></div><div><h3 data-i18n="f2_title"></h3><p data-i18n="f2_desc"></p></div><div><h3 data-i18n="f3_title"></h3><p data-i18n="f3_desc"></p></div><div><h3 data-i18n="f4_title"></h3><p data-i18n="f4_desc"></p></div><div><h3 data-i18n="f5_title"></h3><p data-i18n="f5_desc"></p></div><div><h3 data-i18n="f6_title"></h3><p data-i18n="f6_desc"></p></div></div></div></section>
+<section id="compat"><div class="w"><h2>v1 → v8 posix-plus</h2><p data-i18n="compat_note"></p><div class="scroll"><table><tr><th></th><th>v1</th><th>v8</th></tr>
+<tr><td data-i18n="r1"></td><td>65 / 155</td><td>120 / 155</td></tr><tr><td data-i18n="r2"></td><td>86 / 131</td><td>125 / 131</td></tr><tr><td data-i18n="r3"></td><td>20 / 32</td><td>28 / 32</td></tr><tr><td>unixgeek.sh</td><td>306 / 308</td><td>305 / 308</td></tr></table></div></div></section>
+<section id="commands"><div class="w"><h2 data-i18n="cmd_title"></h2><div class="scroll"><table><tr><td data-i18n="cat_file"></td><td><code>ls cp mv rm ln find chmod mkfifo mknod pax dd install truncate</code></td></tr><tr><td data-i18n="cat_text"></td><td><code>grep sed awk sort cut tr paste join comm patch ed ex m4 od nl fold</code></td></tr><tr><td data-i18n="cat_arch"></td><td><code>tar gzip zip compress uncompress uuencode ar</code></td></tr><tr><td data-i18n="cat_disk"></td><td><code>vfs fdisk parted mkfs mount lsblk fsck</code></td></tr><tr><td data-i18n="cat_sys"></td><td><code>ps top at batch nice timeout nohup pgrep pkill vmstat ipcs</code></td></tr><tr><td data-i18n="cat_net"></td><td><code>curl wget ping dig ip ss</code></td></tr><tr><td data-i18n="cat_pkg"></td><td><code>pkg install / list / info / remove</code></td></tr></table></div></div></section>
+<section id="api"><div class="w"><h2 data-i18n="api_title"></h2><p data-i18n="api_sub"></p><pre>&lt;script src="https://cdn.jsdelivr.net/gh/PolandBallHub-Operator/unionx-web-bin@main/unionx-upp-v8.js"&gt;&lt;/script&gt;
+&lt;script type="module"&gt;
+  await Unionx.ready;
+  const r = await Unionx.exec('ls /etc | head -n 3');
+  console.log(r.stdout, r.code);
+  await Unionx.fs.writeText('/home/user/a.txt', 'hi');
+  await Unionx.exec('sudo vfs expand 2G');
+&lt;/script&gt;</pre></div></section></main>
+<footer><div class="w">© 2026 PolandBallHub-Operator</div></footer>
+<script src="https://cdn.jsdelivr.net/gh/PolandBallHub-Operator/unionx-web-bin@main/unionx-upp-v8.js" data-mode="headless" defer></script>
+<script>
+const I18N = {
+        ja: {
+          title: 'UnionX — Webサイトで、ストレージを簡単に',
+          nav_features: '特徴',
+          nav_demo: 'デモ',
+          nav_commands: 'コマンド',
+          nav_api: 'API',
+          hero_chip: 'Pure JavaScript • No VM • IndexedDB VFS',
+          hero_motto: '「Webサイトで、ストレージを簡単に」',
+          hero_desc: 'JavaScriptでイチから構築したLinux風の操作感。VMとかと違うけど、本格的なストレージ操作。使い道はあなた次第。',
+          cta_try: 'デモを試す',
+          cta_github: 'GitHubで見る',
+          hero_dev_label: ' — 開発者 / Maintainer',
+          cdn_title: '導入は簡単だ',
+          cdn_sub: '公式CDNのscriptタグを1行貼るだけで、あなたのWebサイトですぐにUnionXが使えます。',
+          feat_title: 'なぜ UnionX なのか？',
+          feat_sub: '重い仮想マシンなしで、ブラウザの中に本物のストレージ・ファイルシステム・シェル環境を。',
+          f1_title: '本格的なストレージ操作',
+          f1_desc: 'GPT/MBRパーティションテーブル、ext4/vfat/idbfsフォーマット、mount/umount、fsckまでIndexedDB上で再現。',
+          f2_title: 'POSIX風シェル & 100+コマンド',
+          f2_desc: 'パイプ、リダイレクト、変数展開、ls / grep / awk / sed / tar / zip など定番Linuxコマンドを標準搭載。',
+          f3_title: 'POSIX風権限 & ユーザー管理',
+          f3_desc: 'uid/gid、rwx、sticky bit、SUID/SGID、Web CryptoによるPBKDF2ハッシュ認証（/etc/passwd, shadow）に対応。',
+          f4_title: 'Pure JS・VM不要の高速起動',
+          f4_desc: 'エミュレータではないためミリ秒単位で起動。静的なWebサイトにscriptタグ1行で組み込めます。',
+          f5_title: '.wpk パッケージ管理',
+          f5_desc: '独自のパッケージ形式(.wpk)でコマンドやアプリを簡単に追加・管理。SHA-256検証や#!/bin/js自作コマンドにも対応。',
+          f6_title: 'API & postMessage 連携',
+          f6_desc: 'PromiseベースのsysAPI、GUI API（ウィンドウ/ダイアログ/トースト）、iframe向けpostMessageブリッジを完備。',
+          demo_title: 'インタラクティブ・デモ',
+          demo_sub: '公式CDNの unionx-web-bin をそのまま読み込み、本物の UnionX をこの場で実行できます。',
+          btn_run: '実行',
+          btn_clear: 'クリア',
+          demo_presets: 'サンプル:',
+          cmd_title: '収録コマンドカテゴリ',
+          cmd_sub: '標準的なLinuxディストリビューションの主要ユーティリティを網羅。',
+          th_cat: 'カテゴリ',
+          th_cmds: '主なコマンド',
+          cat_file: 'ファイル操作',
+          cat_text: 'テキスト処理',
+          cat_arch: '圧縮・アーカイブ',
+          cat_disk: 'ディスク・パーティション (root)',
+          cat_sys: 'システム・プロセス',
+          cat_net: 'ネットワーク・転送',
+          cat_pkg: 'パッケージ管理',
+          api_title: 'API クイックスタート',
+          api_sub: 'UnionX をあなたのWebサイトに組み込むのは数行だけ。',
+          btn_copy: 'コピー',
+          copied: 'コピーしました',
+          footer_tagline: 'Webサイトで、ストレージを簡単に'
+        },
+        en: {
+          title: 'UnionX — Simple Storage on the Web',
+          nav_features: 'Features',
+          nav_demo: 'Demo',
+          nav_commands: 'Commands',
+          nav_api: 'API',
+          hero_chip: 'Pure JavaScript • No VM • IndexedDB VFS',
+          hero_motto: '"Simple storage, right on your website."',
+          hero_desc: 'A Linux-like experience built from scratch in JavaScript. Different from a VM, yet full-featured storage operations. How you use it is up to you.',
+          cta_try: 'Try Demo',
+          cta_github: 'View on GitHub',
+          hero_dev_label: ' — Developer / Maintainer',
+          cdn_title: 'Setup is simple',
+          cdn_sub: 'Just paste one script tag from the official CDN and UnionX is ready on your website.',
+          feat_title: 'Why UnionX?',
+          feat_sub: 'Real storage, virtual filesystems, and a POSIX-like shell right in the browser — without heavy VMs.',
+          f1_title: 'Real Storage Operations',
+          f1_desc: 'GPT/MBR partition tables, ext4/vfat/idbfs formatting, mount/umount, and fsck backed by IndexedDB.',
+          f2_title: 'POSIX like Shell & 100+ Commands',
+          f2_desc: 'Pipes, redirection, variable expansion, plus ls, grep, awk, sed, tar, zip and more built in.',
+          f3_title: 'POSIX like Permissions & Users',
+          f3_desc: 'Supports uid/gid, rwx, sticky bit, SUID/SGID, and Web Crypto PBKDF2 auth via /etc/passwd & shadow.',
+          f4_title: 'Pure JS, Instant Boot',
+          f4_desc: 'No emulator overhead — boots in milliseconds. Embed it into any static site with one script tag.',
+          f5_title: '.wpk Package Manager',
+          f5_desc: 'Install and manage apps/commands with .wpk archives, SHA-256 verification, and custom #!/bin/js scripts.',
+          f6_title: 'API & postMessage Bridge',
+          f6_desc: 'Promise-based sysAPI, GUI API (windows/dialogs/toasts), and policy-controlled postMessage for iframes.',
+          demo_title: 'Interactive Demo',
+          demo_sub: 'Powered directly by the official unionx-web-bin CDN — run real UnionX commands right here.',
+          btn_run: 'Run',
+          btn_clear: 'Clear',
+          demo_presets: 'Presets:',
+          cmd_title: 'Included Command Categories',
+          cmd_sub: 'Covers essential utilities found in standard Linux distributions.',
+          th_cat: 'Category',
+          th_cmds: 'Key Commands',
+          cat_file: 'File Operations',
+          cat_text: 'Text Processing',
+          cat_arch: 'Compression & Archives',
+          cat_disk: 'Disk & Partitions (root)',
+          cat_sys: 'System & Processes',
+          cat_net: 'Network & Transfer',
+          cat_pkg: 'Package Management',
+          api_title: 'API Quickstart',
+          api_sub: 'Embed UnionX into your website in just a few lines.',
+          btn_copy: 'Copy',
+          copied: 'Copied to clipboard',
+          footer_tagline: 'Simple storage, right on your website.'
+        },
+        tw: {
+          title: 'UnionX — 在網站上輕鬆管理儲存空間',
+          nav_features: '特色',
+          nav_demo: '展示',
+          nav_commands: '指令',
+          nav_api: 'API',
+          hero_chip: 'Pure JavaScript • No VM • IndexedDB VFS',
+          hero_motto: '「在網站上輕鬆管理儲存空間」',
+          hero_desc: '使用 JavaScript 從零打造的類 Linux 操作體驗。不同於虛擬機，卻擁有完整的儲存操作能力。用途由你決定。',
+          cta_try: '立即體驗',
+          cta_github: '前往 GitHub',
+          hero_dev_label: ' — 開發者 / Maintainer',
+          cdn_title: '導入非常簡單',
+          cdn_sub: '只需貼上一行官方 CDN 的 script 標籤，即可在網站上立即使用 UnionX。',
+          feat_title: '為什麼選擇 UnionX？',
+          feat_sub: '無需沉重的虛擬機，即可在瀏覽器中擁有真正的儲存、檔案系統與 Shell 環境。',
+          f1_title: '真正的儲存操作',
+          f1_desc: '在 IndexedDB 上重現 GPT/MBR 分割表、ext4/vfat/idbfs 格式化、mount/umount 與 fsck。',
+          f2_title: 'POSIX 相容 Shell 與 100+ 指令',
+          f2_desc: '支援管道、重新導向、變數展開，並內建 ls / grep / awk / sed / tar / zip 等常用指令。',
+          f3_title: 'POSIX 相容權限與使用者管理',
+          f3_desc: '支援 uid/gid、rwx、sticky bit、SUID/SGID，以及基於 Web Crypto 的 PBKDF2 認證。',
+          f4_title: '純 JS、免 VM 極速啟動',
+          f4_desc: '非模擬器，毫秒級啟動。只需一行 script 標籤即可嵌入靜態網站。',
+          f5_title: '.wpk 套件管理',
+          f5_desc: '透過 .wpk 格式輕鬆安裝指令與應用，支援 SHA-256 驗證與 #!/bin/js 自訂指令。',
+          f6_title: 'API 與 postMessage 整合',
+          f6_desc: '內建 Promise 版 sysAPI、GUI API（視窗/對話框/提示）與 iframe 專用 postMessage 橋接。',
+          demo_title: '互動展示',
+          demo_sub: '直接載入官方 unionx-web-bin CDN，在此執行真正的 UnionX 指令。',
+          btn_run: '執行',
+          btn_clear: '清除',
+          demo_presets: '範例:',
+          cmd_title: '內建指令分類',
+          cmd_sub: '涵蓋標準 Linux 發行版的主要工具。',
+          th_cat: '分類',
+          th_cmds: '主要指令',
+          cat_file: '檔案操作',
+          cat_text: '文字處理',
+          cat_arch: '壓縮與封存',
+          cat_disk: '磁碟與分割區 (root)',
+          cat_sys: '系統與行程',
+          cat_net: '網路與傳輸',
+          cat_pkg: '套件管理',
+          api_title: 'API 快速開始',
+          api_sub: '只需幾行程式碼即可將 UnionX 整合至你的網站。',
+          btn_copy: '複製',
+          copied: '已複製',
+          footer_tagline: '在網站上輕鬆管理儲存空間'
+        },
+        de: {
+          title: 'UnionX — Einfacher Speicher im Web',
+          nav_features: 'Funktionen',
+          nav_demo: 'Demo',
+          nav_commands: 'Befehle',
+          nav_api: 'API',
+          hero_chip: 'Pure JavaScript • No VM • IndexedDB VFS',
+          hero_motto: '„Speicher einfach gemacht – direkt auf deiner Website.“',
+          hero_desc: 'Ein Linux-ähnliches Erlebnis, von Grund auf in JavaScript entwickelt. Keine VM, aber vollwertige Speicheroperationen. Du entscheidest, wie du es nutzt.',
+          cta_try: 'Demo testen',
+          cta_github: 'Auf GitHub ansehen',
+          hero_dev_label: ' — Entwickler / Maintainer',
+          cdn_title: 'Einfache Einbindung',
+          cdn_sub: 'Füge einfach ein Script-Tag vom offiziellen CDN ein und UnionX ist sofort einsatzbereit.',
+          feat_title: 'Warum UnionX?',
+          feat_sub: 'Echter Speicher, Dateisystem und POSIX-like-Shell direkt im Browser – ganz ohne schwere VM.',
+          f1_title: 'Echte Speicheroperationen',
+          f1_desc: 'GPT/MBR-Partitionstabellen, ext4/vfat/idbfs-Formatierung, mount/umount und fsck auf Basis von IndexedDB.',
+          f2_title: 'POSIX-like-Shell & 100+ Befehle',
+          f2_desc: 'Pipes, Umleitungen, Variablen sowie integrierte Werkzeuge wie ls, grep, awk, sed, tar und zip.',
+          f3_title: 'POSIX-like-Rechte & Benutzer',
+          f3_desc: 'Unterstützt uid/gid, rwx, Sticky Bit, SUID/SGID und Web-Crypto-PBKDF2-Authentifizierung.',
+          f4_title: 'Reines JS, schneller Start',
+          f4_desc: 'Kein Emulator-Overhead – startet in Millisekunden. Mit einem Script-Tag in jede Website integrierbar.',
+          f5_title: '.wpk-Paketverwaltung',
+          f5_desc: 'Apps und Befehle per .wpk verwalten, inkl. SHA-256-Prüfung und eigener #!/bin/js-Skripte.',
+          f6_title: 'API & postMessage-Brücke',
+          f6_desc: 'Promise-basierte sysAPI, GUI API (Fenster/Dialoge/Toasts) und richtliniengesteuertes postMessage.',
+          demo_title: 'Interaktive Demo',
+          demo_sub: 'Lädt unionx-web-bin direkt vom offiziellen CDN – führe hier echte UnionX-Befehle aus.',
+          btn_run: 'Ausführen',
+          btn_clear: 'Leeren',
+          demo_presets: 'Beispiele:',
+          cmd_title: 'Enthaltene Befehlskategorien',
+          cmd_sub: 'Deckt die wichtigsten Werkzeuge klassischer Linux-Distributionen ab.',
+          th_cat: 'Kategorie',
+          th_cmds: 'Wichtige Befehle',
+          cat_file: 'Dateioperationen',
+          cat_text: 'Textverarbeitung',
+          cat_arch: 'Kompression & Archive',
+          cat_disk: 'Datenträger & Partitionen (root)',
+          cat_sys: 'System & Prozesse',
+          cat_net: 'Netzwerk & Transfer',
+          cat_pkg: 'Paketverwaltung',
+          api_title: 'API-Schnellstart',
+          api_sub: 'Integriere UnionX in nur wenigen Zeilen in deine Website.',
+          btn_copy: 'Kopieren',
+          copied: 'Kopiert',
+          footer_tagline: 'Speicher einfach gemacht – direkt auf deiner Website.'
+        },
+        kr: {
+          title: 'UnionX — 웹사이트에서 간편하게 관리하는 스토리지',
+          nav_features: '특징',
+          nav_demo: '데모',
+          nav_commands: '명령어',
+          nav_api: 'API',
+          hero_chip: 'Pure JavaScript • No VM • IndexedDB VFS',
+          hero_motto: '「웹사이트에서, 스토리지를 간편하게」',
+          hero_desc: 'JavaScript로 처음부터 구축한 Linux 스타일의 조작감. VM과는 다르지만 본격적인 스토리지 작업. 활용법은 당신의 선택입니다.',
+          cta_try: '데모 체험',
+          cta_github: 'GitHub에서 보기',
+          hero_dev_label: ' — 개발자 / Maintainer',
+          cdn_title: '도입은 간단합니다',
+          cdn_sub: '공식 CDN의 script 태그 한 줄만 붙여 넣으면 웹사이트에서 바로 UnionX를 사용할 수 있습니다.',
+          feat_title: '왜 UnionX 인가요?',
+          feat_sub: '무거운 가상 머신 없이 브라우저 안에서 진짜 스토리지, 파일시스템, 셸 환경을 경험하세요.',
+          f1_title: '본격적인 스토리지 작업',
+          f1_desc: 'GPT/MBR 파티션 테이블, ext4/vfat/idbfs 포맷, mount/umount, fsck까지 IndexedDB 위에서 구현.',
+          f2_title: 'POSIX-like 호환 셸 & 100+ 명령어',
+          f2_desc: '파이프, 리다이렉션, 변수 확장과 함께 ls, grep, awk, sed, tar, zip 등 필수 명령어 기본 탑재.',
+          f3_title: 'POSIX-like 권한 & 사용자 관리',
+          f3_desc: 'uid/gid, rwx, sticky bit, SUID/SGID 및 Web Crypto 기반 PBKDF2 인증(/etc/passwd, shadow) 지원.',
+          f4_title: '순수 JS・VM 불필요 고속 부팅',
+          f4_desc: '에뮬레이터가 아니므로 밀리초 단위로 부팅됩니다. 정적 웹사이트에 script 태그 한 줄로 연동하세요.',
+          f5_title: '.wpk 패키지 관리',
+          f5_desc: '.wpk 아카이브로 명령어와 앱을 간편하게 설치/관리. SHA-256 검증 및 #!/bin/js 사용자 정의 명령어 지원.',
+          f6_title: 'API & postMessage 연동',
+          f6_desc: 'Promise 기반 sysAPI, GUI API(창/대화상자/토스트), iframe용 postMessage 브리지를 제공합니다.',
+          demo_title: '인터랙티브 데모',
+          demo_sub: '공식 unionx-web-bin CDN을 직접 불러와 실제 UnionX 명령어를 여기서 실행할 수 있습니다.',
+          btn_run: '실행',
+          btn_clear: '지우기',
+          demo_presets: '예시:',
+          cmd_title: '수록 명령어 카테고리',
+          cmd_sub: '표준 Linux 배포판의 핵심 유틸리티를 포괄합니다.',
+          th_cat: '카테고리',
+          th_cmds: '주요 명령어',
+          cat_file: '파일 작업',
+          cat_text: '텍스트 처리',
+          cat_arch: '압축 및 아카이브',
+          cat_disk: '디스크 및 파티션 (root)',
+          cat_sys: '시스템 및 프로세스',
+          cat_net: '네트워크 및 전송',
+          cat_pkg: '패키지 관리',
+          api_title: 'API 빠른 시작',
+          api_sub: '단 몇 줄로 웹사이트에 UnionX를 통합할 수 있습니다.',
+          btn_copy: '복사',
+          copied: '복사되었습니다',
+          footer_tagline: '웹사이트에서, 스토리지를 간편하게'
+        }
+      };
+const X={ja:['数値はNode 22 + fake-indexeddbでの独自テスト結果です。POSIX認証ではありません。','POSIXユーティリティの有無','基本動作テスト','境界ケーステスト'],
+en:['Our own tests on Node 22 + fake-indexeddb. This is not POSIX certification.','POSIX utilities present','Basic behavior tests','Edge-case tests'],
+tw:['以 Node 22 + fake-indexeddb 自行測試的結果，並非 POSIX 認證。','具備的 POSIX 工具','基本行為測試','邊界案例測試'],
+de:['Eigene Tests mit Node 22 + fake-indexeddb. Keine POSIX-Zertifizierung.','Vorhandene POSIX-Werkzeuge','Grundlegende Tests','Grenzfalltests'],
+kr:['Node 22 + fake-indexeddb에서 자체 테스트한 결과이며 POSIX 인증이 아닙니다.','제공되는 POSIX 유틸리티','기본 동작 테스트','경계 사례 테스트']};
+const $=id=>document.getElementById(id);
+function lang(l){const d={...I18N[l],compat_note:X[l][0],r1:X[l][1],r2:X[l][2],r3:X[l][3]};document.documentElement.lang={tw:'zh-Hant',kr:'ko'}[l]||l;
+document.querySelectorAll('[data-i18n]').forEach(e=>e.textContent=d[e.dataset.i18n]);$('lang').value=l}
+$('lang').onchange=e=>lang(e.target.value);lang('ja');
+async function run(){const o=$('out'),c=$('cmd').value;o.textContent='$ '+c+'\n';try{await Unionx.ready;const r=await Unionx.exec(c);o.textContent+=r.stdout+r.stderr}catch(e){o.textContent+=e.message}}
+$('run').onclick=run;$('cmd').onkeydown=e=>{if(e.key==='Enter')run()};
+for(const c of ['ls -la /etc','echo "scale=4; 22/7" | bc','cal','vfs status','pkg info posix-plus']){const b=document.createElement('button');b.textContent=c;b.onclick=()=>{$('cmd').value=c;run()};$('chips').append(b)}
+addEventListener('DOMContentLoaded',()=>{window.Unionx?run():$('out').textContent='CDN load failed: unionx-upp-v8.js'});
+</script></body></html>

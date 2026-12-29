@@ -1,8 +1,10 @@
 Unionx
 https://polandballhub-operator.github.io/unionx-web-bin/unionx-cui
 
+**対象版: v8 posix-plus**(`unionx-upp-v8.js` / Unionx 2.0.1 + posix-plus 2.2.0)
+
 <p align="center">
-  <img src="https://img.shields.io/badge/Unionx-v1.0.0-blue?style=for-the-badge" alt="Unionx version">
+  <img src="https://img.shields.io/badge/Unionx-2.0.1%20posix--plus%202.2.0-blue?style=for-the-badge" alt="Unionx version">
   <img src="https://img.shields.io/badge/JavaScript-Runtime-yellow?style=for-the-badge&logo=javascript" alt="JavaScript">
   <img src="https://img.shields.io/badge/CDN-Ready-brightgreen?style=for-the-badge" alt="CDN Ready">
   <img src="https://img.shields.io/badge/Platform-Web%20Browser-orange?style=for-the-badge&logo=googlechrome" alt="Web Browser">
@@ -40,13 +42,23 @@ Core Features
 
 ---
 
+v8 posix-plus
+
+- CDN: `<script src="https://cdn.jsdelivr.net/gh/PolandBallHub-Operator/unionx-web-bin@main/unionx-upp-v8.js"></script>`
+- Adds POSIX and GNU-style utilities (bc, ed, pax, patch, m4, od, at and more), `vfs` partition resizing, FIFO/socket IPC (`Unionx.ipc`), arrays and `[[ ]]`.
+- Disable the bundled utilities with `data-bundled="off"`.
+- Size: 4.7 MB (about 860 KB gzipped); v1 is 2.1 MB (about 450 KB).
+- Compatibility and known issues: see "COMPARE_v1_v8.md". Not POSIX certified.
+
+---
+
 Quick Start
 
 1. Load Unionx
 
 Add the library to your HTML page:
 
-<script src="./unionx.js"></script>
+<script src="./unionx-upp-v8.js"></script>
 
 For CDN deployment, replace the path with your hosted Unionx URL.
 
@@ -205,11 +217,11 @@ Mode| Description
 
 Example:
 
-<script src="./unionx.js" data-mode="headless"></script>
+<script src="./unionx-upp-v8.js" data-mode="headless"></script>
 
 Manual startup:
 
-<script src="./unionx.js" data-mode="manual"></script>
+<script src="./unionx-upp-v8.js" data-mode="manual"></script>
 
 <script>
   Unionx.start();
@@ -264,13 +276,9 @@ Its main objectives are:
 
 Demo
 
-See "demo.html" for a basic example of Unionx in action.
+See "index.html" for a live demo.
 
-The demo includes:
-
-- Shell command execution
-- Browser file uploads
-- Package installation
+The demo runs shell commands in the page.
 
 ---
 

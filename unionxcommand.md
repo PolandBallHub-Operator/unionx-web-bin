@@ -1,6 +1,8 @@
-# UnionX コマンド API リファレンス
+# UnionX コマンド API リファレンス(v8 posix-plus)
 
-`unionx.js` に同梱されているコマンド（`/bin`・`/usr/bin`・`/sbin`・`/usr/sbin`）の一覧と仕様です。
+> **v8 posix-plus 版**: 本文の既存部分は v1 で確認した内容を引き継いでいます。v8 の追加分と既知の問題は末尾と `COMPARE_v1_v8.md` を参照してください。
+
+`unionx-upp-v8.js` に同梱されているコマンド（`/bin`・`/usr/bin`・`/sbin`・`/usr/sbin`）の一覧と仕様です。
 シンタックス・オプション・説明は、OS内部の man ページ（`/usr/share/man/man1`・`man8`、`man <コマンド>` で閲覧可能）の内容をそのまま整理したもので、説明文は原文（英語）のままです。
 
 - すべてのコマンドは VFS 上の実行ファイル（`#!/bin/js` または `#!/bin/sh`）で、`PATH` 経由で実行されます。
@@ -3510,7 +3512,7 @@ SUID / SGID ビットの付いた実行ファイルは、`nosuid` でマウン�
 
 ## U-OS との差分
 
-コマンド本体・オプション・終了コードは U-OS 版と同一のコードです。実機（`unionx.js` を Node 22 ＋ IndexedDB 互換層で起動）で `PATH` 上の実行ファイルを列挙し、旧ドキュメントと突き合わせた結果は次のとおりです。
+コマンド本体・オプション・終了コードは U-OS 版と同一のコードです。実機（`unionx-upp-v8.js` を Node 22 ＋ IndexedDB 互換層で起動）で `PATH` 上の実行ファイルを列挙し、旧ドキュメントと突き合わせた結果は次のとおりです。
 
 | 項目 | U-OS | UnionX |
 |---|---|---|
@@ -3525,3 +3527,102 @@ SUID / SGID ビットの付いた実行ファイルは、`nosuid` でマウン�
 - headless（`Unionx.exec`）では標準出力が TTY ではないため、画面を使う対話コマンドは次のように振る舞います（実機確認済み）: `nano` は `nano: standard output is not a terminal` を出して終了コード 1、`less` / `man` はページングせず内容をそのまま標準出力へ書き出し、`watch` は 1 回だけ実行して終了コード 0 で戻ります。`top` は `-b`（バッチ）付きで使ってください（例: `top -b -n 1`）。対話操作が必要な場合は `data-mode="tty"` で起動します。
 - 既定ユーザーは `root`（uid 0）と `user`（uid 1000、ホーム `/home/user`）です。`Unionx.exec` はセッション未確立の間 **root として実行**されます（API §1.3）。
 - 旧ドキュメントの `sudo sysctl -w kernel.hostname=u-os` は、UnionX では `kernel.hostname=unionx` に読み替えてください。
+
+
+---
+
+## v8 posix-plus の追加コマンド
+
+書式は実機の `--help` 出力の1行目です。
+
+| コマンド | 説明 | 書式 |
+|---|---|---|
+| `ar` | アーカイブ作成 | `ar [-]KEY [FILE]... \| ar rcs ARCHIVE FILE... \| ar t ARCHIVE \| ar x ARCHIVE \| ar p ARCHIVE` |
+| `arch` | CPU種別 | `arch [OPTION]...` |
+| `at` | 時刻指定実行 | `at [-f FILE] [-q QUEUE] TIMESPEC \| at -l \| at --run-due` |
+| `atq` | 予約一覧 | `atq [-q QUEUE]` |
+| `atrm` | 予約削除 | `atrm JOB...` |
+| `base32` | Base32変換 | `base32 [-d] [-w COLS] [-i] [FILE]` |
+| `batch` | バッチ実行 | `batch [-f FILE]` |
+| `bc` | 任意精度計算 | `bc [-l] [FILE]...` |
+| `cal` | カレンダー | `cal [-3] [-y] [-m] [[MONTH] YEAR]` |
+| `cksum` | CRC | `cksum [-a ALGO] [--tag] [FILE]...` |
+| `cmp` | バイト比較 | `cmp [-l] [-s] [-n LIMIT] FILE1 [FILE2 [SKIP1 [SKIP2]]]` |
+| `column` | 桁揃え | `column [-t] [-s SEP] [-c WIDTH] [FILE]...` |
+| `comm` | 共通行の比較 | `comm [OPTION]... FILE1 FILE2` |
+| `compress` | LZW圧縮 | `compress [-c] [-f] [-v] [FILE]...` |
+| `csplit` | パターンで分割 | `csplit [-f PREFIX] [-n DIGITS] [-k] [-s] [-z] FILE PATTERN...` |
+| `dd` | ブロックコピー | `dd [if=FILE] [of=FILE] [bs=BYTES] [ibs=BYTES] [obs=BYTES] [count=N] [skip=N] [seek=N] [conv=CONVS] [status=LEVEL]` |
+| `ed` | 行エディタ | `ed [-p PROMPT] [-s] [FILE]` |
+| `egrep` | grep -E | `grep [OPTION]... PATTERNS [FILE]...` |
+| `ex` | 行エディタ | `ex [-s] [FILE]` |
+| `expand` | タブを空白に | `expand [OPTION]... [FILE]...` |
+| `factor` | 素因数分解 | `factor [OPTION]... [NUMBER]...` |
+| `fgrep` | grep -F | `grep [OPTION]... PATTERNS [FILE]...` |
+| `flock` | ファイルロック | `flock [-n] [-w SECONDS] FILE COMMAND [ARG]... \| flock [-n] FILE -c COMMAND` |
+| `fmt` | 段落整形 | `fmt [-w WIDTH] [-u] [-s] [FILE]...` |
+| `fold` | 行の折り返し | `fold [OPTION]... [FILE]...` |
+| `fuser` | 使用プロセス特定 | `fuser [-k] [-v] FILE...` |
+| `getconf` | 構成値の取得 | `getconf [-v specification] variable_name [pathname]` |
+| `getent` | データベース参照 | `getent DATABASE [KEY]...` |
+| `hexdump` | 16進ダンプ | `hexdump [-C] [-v] [-n LENGTH] [-s SKIP] [FILE]...` |
+| `hostid` | ホストID | `hostid [OPTION]...` |
+| `iconv` | 文字コード変換 | `iconv [OPTION]... [FILE]...` |
+| `install` | 属性付きコピー | `install [-m MODE] [-D] [-t DIR] SOURCE... DEST \| install -d DIR...` |
+| `ipcrm` | IPC削除 | `ipcrm [-q ID] [-m ID] [-s ID] [ID]...` |
+| `ipcs` | IPC一覧 | `ipcs [-q] [-m] [-s] [-a]` |
+| `join` | 行の結合 | `join [OPTION]... FILE1 FILE2` |
+| `link` | ハードリンク作成 | `link FILE1 FILE2` |
+| `locale` | ロケール情報 | `locale [OPTION]... [NAME]...` |
+| `logname` | ログイン名 | `logname [OPTION]...` |
+| `look` | 前方一致検索 | `look [-f] [-d] STRING [FILE]` |
+| `m4` | マクロ処理 | `m4 [-D NAME[=VALUE]] [-U NAME] [FILE]...` |
+| `md5sum` | MD5 | `md5sum [-c] [--tag] [FILE]...` |
+| `mesg` | 書き込み許可 | `mesg [y\|n]` |
+| `mkfifo` | FIFO作成 | `mkfifo [OPTION]... NAME...` |
+| `mknod` | 特殊ファイル作成 | `mknod [OPTION]... NAME TYPE [MAJOR MINOR]` |
+| `mktemp` | 一時ファイル | `mktemp [OPTION]... [TEMPLATE]` |
+| `nice` | 優先度指定実行 | `nice [-n ADJUSTMENT] [COMMAND [ARG]...]` |
+| `nl` | 行番号 | `nl [OPTION]... [FILE]...` |
+| `nm` | シンボル一覧 | `nm [-g] [-u] [FILE]...` |
+| `nohup` | HUP無視で実行 | `nohup COMMAND [ARG]...` |
+| `nproc` | CPU数 | `nproc [--all]` |
+| `numfmt` | 数値単位変換 | `numfmt [--to=UNIT] [--from=UNIT] [--format=FMT] [--suffix=SUFFIX] [NUMBER]...` |
+| `od` | ダンプ | `od [OPTION]... [FILE]...` |
+| `paste` | 行の連結 | `paste [OPTION]... [FILE]...` |
+| `patch` | 差分適用 | `patch [-p NUM] [-R] [--dry-run] [-o OUT] [FILE] [PATCHFILE]` |
+| `pathchk` | パス名検査 | `pathchk [-p] [-P] NAME...` |
+| `pax` | アーカイブ | `pax [-r] [-w] [-v] [-f ARCHIVE] [FILE]...` |
+| `pgrep` | プロセス検索 | `pgrep [OPTION]... PATTERN` |
+| `pidof` | PID取得 | `pidof [OPTION]... PROGRAM...` |
+| `pkill` | プロセスへシグナル | `pkill [OPTION]... PATTERN` |
+| `posix-plus-test` | 内蔵テスト | `posix-plus-test [-v] [--keep]` |
+| `pr` | 印刷用整形 | `pr [-l LINES] [-w WIDTH] [-h HEADER] [-n] [-d] [-t] [FILE]...` |
+| `rat` | ネズミのアニメ | `rat [OPTION]...` |
+| `renice` | 優先度変更 | `renice [-n] PRIORITY [-p] PID...` |
+| `rev` | 行の逆順 | `rev [options] [file...]` |
+| `setsid` | 新セッション | `setsid [-w] COMMAND [ARG]...` |
+| `sha1sum` | SHA-1 | `sha1sum [-c] [--tag] [FILE]...` |
+| `sha512sum` | SHA-512 | `sha512sum [-c] [--tag] [FILE]...` |
+| `shuf` | シャッフル | `shuf [-n COUNT] [-r] [-i LO-HI] [-e ARG]... [FILE]` |
+| `split` | 分割 | `split [OPTION]... [FILE [PREFIX]]` |
+| `strings` | 文字列抽出 | `strings [-n MIN] [-t FORMAT] [-a] [FILE]...` |
+| `stty` | 端末設定 | `stty [-a] [-g] [SETTING]...` |
+| `sum` | チェックサム | `sum [-r] [-s] [FILE]...` |
+| `tac` | 逆順出力 | `tac [-s SEP] [FILE]...` |
+| `time` | 実行時間 | `time COMMAND(-p は未対応)` |
+| `timeout` | 時間制限 | `timeout [-k AFTER] [-s SIGNAL] DURATION COMMAND [ARG]...` |
+| `truncate` | サイズ変更 | `truncate -s SIZE FILE... \| truncate -r RFILE FILE...` |
+| `tsort` | トポロジカルソート | `tsort [FILE]` |
+| `tty` | 端末名 | `tty [-s]` |
+| `uncompress` | .Z展開 | `uncompress [-c] [-f] [-v] [FILE]...` |
+| `unexpand` | 空白をタブに | `unexpand [OPTION]... [FILE]...` |
+| `unlink` | ファイル削除 | `unlink FILE` |
+| `users` | ログインユーザー | `users [OPTION]... [FILE]` |
+| `uudecode` | 復号 | `uudecode [-o OUT] [FILE]...` |
+| `uuencode` | 符号化 | `uuencode [-m] [FILE] NAME` |
+| `vfs` | パーティション管理 | `vfs COMMAND [ARGS]...` |
+| `vmstat` | メモリ統計 | `vmstat [OPTION]... [DELAY [COUNT]]` |
+| `wall` | 全員へ通知 | `wall [-n] [FILE]` |
+| `write` | ユーザーへ通知 | `write USER [TTY]` |
+| `yes` | 繰り返し出力 | `yes [STRING]...` |
