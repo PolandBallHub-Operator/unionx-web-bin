@@ -48,12 +48,12 @@ Shell, filesystem and packages from a single script tag.</p>
 
 | | |
 |---|---|
-| 🐚 **Shell** | Pipes, redirects, functions, arrays, `[[ ]]` |
-| 📁 **Virtual filesystem** | Linux-style paths, permissions, persisted in IndexedDB |
-| 🧰 **posix-plus** | `bc`, `ed`, `pax`, `patch`, `m4`, `od`, `at` and more |
-| 📦 **Packages** | Install `.wpk` files with `pkg` |
-| 💽 **Partitions** | Inspect and resize with `vfs` |
-| 🔌 **IPC** | FIFOs and sockets through `Unionx.ipc` |
+|  **Shell** | Pipes, redirects, functions, arrays, `[[ ]]` |
+|  **Virtual filesystem** | Linux-style paths, permissions, persisted in IndexedDB |
+|  **posix-plus** | `bc`, `ed`, `pax`, `patch`, `m4`, `od`, `at` and more |
+|  **Packages** | Install `.wpk` files with `pkg` |
+|  **Partitions** | Inspect and resize with `vfs` |
+|  **IPC** | FIFOs and sockets through `Unionx.ipc` |
 
 ## JavaScript API
 
@@ -124,3 +124,6 @@ See the repository's license information.
 <sub>Recommended keyboard (not advertising): <a href="https://play.google.com/store/apps/details?id=juloo.keyboard2">Unexpected Keyboard</a></sub>
 
 </div>
+
+https://polandballhub-operator.github.io/mousekernel-os/mousekernel-enterprise-switch.html
+NS向け
